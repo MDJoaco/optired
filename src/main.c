@@ -4,8 +4,6 @@
 #include "string.h"
 #include "stdio.h"
 #include "time.h"
-#include "util.h"
-#include <stdio.h>
 
 const char *motive_name[] = MOTIVE_NAME;
 

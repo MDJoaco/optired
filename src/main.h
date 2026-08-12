@@ -1,4 +1,7 @@
 #pragma once
+
+#include "util.h"
+
 #define TRIP_NAME_LEN 30
 #define TRIP_TIME_LEN 20
 #define TRIP_HEADER "id,name,initial_x,initial_y,final_x,final_y,timestamp,motive"
@@ -6,13 +9,6 @@
     "OTHER", "EDUCATION", "EMPLOYMENT", "SERVICE", "COMMERCE", \
     "CULTURAL", "LEISURE", "RESIDENTIAL", "TRANSURBAN" \
 }
-
-struct location_s {
-    double x;
-    double y;
-};
-
-typedef struct location_s location_t;
 
 enum motive_e {
     OTHER,
