@@ -28,8 +28,8 @@ typedef enum motive_e motive_t;
 struct trip_s {
     int id;
     char name[TRIP_NAME_LEN];
-    location_t initial;
-    location_t final;
+    vector_t initial;
+    vector_t final;
     char timestamp[TRIP_TIME_LEN];
     motive_t motive;
 };
