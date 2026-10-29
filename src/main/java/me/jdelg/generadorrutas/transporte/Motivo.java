@@ -1,6 +1,6 @@
-package me.jdelg.generadorrutas.transit;
+package me.jdelg.generadorrutas.transporte;
 
-public enum Motive {
+public enum Motivo {
     OTHER,
     EDUCATION,
     EMPLOYMENT,

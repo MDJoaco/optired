@@ -1,28 +1,30 @@
 package me.jdelg.generadorrutas;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import me.jdelg.generadorrutas.comandos.ComandoAyuda;
+import me.jdelg.generadorrutas.comandos.ComandoCargar;
+import me.jdelg.generadorrutas.comandos.ComandoSalir;
+import me.jdelg.generadorrutas.consola.Consola;
+
 import java.util.logging.Logger;
 
-import me.jdelg.generadorrutas.transit.Passenger;
-import me.jdelg.generadorrutas.transit.Transit;
-
 public class Main {
-    static void main(String[] args) {
-        Arguments arguments = new Arguments(args);
+    public static void main(String[] args) {
+        System.setProperty("java.util.logging.SimpleFormatter.format", "%1$tF %1$tT [%4$-7s] %5$s%6$s%n");
         Logger logger = Logger.getLogger("Main-Thread");
+        Consola consola = new Consola(logger);
+        Ciudad ciudad = new Ciudad();
 
-        if (args.length <= 2) {
-            logger.info("USAGE: generator <trips path> <city path>");
-            System.exit(1);
-            return;
-        }
+        consola.registrar(new ComandoSalir());
+        consola.registrar(new ComandoAyuda());
+        consola.registrar(new ComandoCargar());
 
-        String tripsPath = arguments.readString();
+        consola.valor("ciudad", ciudad);
+
+        consola.corriendo(true);
+        consola.loop();
+
+        /*
+        String tripsPath = argumentos.string();
         Path path = Path.of(tripsPath);
 
         if (!Files.isRegularFile(path)) {
@@ -60,5 +62,6 @@ public class Main {
         List<Passenger> passengers = Transit.toPassengers(transits);
 
         // Do something.
+         */
     }
 }
