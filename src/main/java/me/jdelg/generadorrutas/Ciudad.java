@@ -17,10 +17,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Ciudad {
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd");
     private final ArrayList<Calle> calles = new ArrayList<>();
     private final ArrayList<Pasajero> pasajeros = new ArrayList<>();
     private final ArrayList<Recorrido> recorridos = new ArrayList<>();
@@ -44,6 +46,15 @@ public class Ciudad {
         }
 
         return null;
+    }
+
+    public ArrayList<Viaje> viajes() {
+        ArrayList<Viaje> viajes = new ArrayList<>();
+
+        for (Pasajero pasajero : pasajeros)
+            viajes.addAll(pasajero.viajes());
+
+        return viajes;
     }
 
     public void cargarMapa(Path path) throws IOException {
@@ -82,6 +93,7 @@ public class Ciudad {
             if (fase == 2) {
                 /*
                 Inicio, fin, intersecciones, nombre
+                nombre, tipo, inter_id_1, bezier_x_1, bezier_y_1, inter_id_2...
                  */
                 String nombre = division[0];
                 int tipo = Integer.parseInt(division[1]);
@@ -89,28 +101,65 @@ public class Ciudad {
                 ArrayList<Interseccion> calle_intersecciones = new ArrayList<>();
                 ArrayList<Segmento> calle_segmentos = new ArrayList<>();
 
-                int n = division.length - 1;
-                for (int i = inicio_ids; i < n; i++) {
+                int n = division.length - 3;
+                for (int i = inicio_ids; i < n; i+=3) {
                     int interseccion_id = Integer.parseInt(division[i]);
-                    int interseccion_fin_id = Integer.parseInt(division[i + 1 > n ? inicio_ids : i + 1]);
+                    int interseccion_fin_id = Integer.parseInt(division[i + 3 > n ? inicio_ids : i + 3]);
+                    double segmento_bezier_x = Double.parseDouble(division[i + 1]);
+                    double segmento_bezier_y = Double.parseDouble(division[i + 2]);
+                    Punto segmento_bezier = new Punto(segmento_bezier_x, segmento_bezier_y);
 
                     Interseccion interseccion = intersecciones.get(interseccion_id);
+                    Interseccion interseccion_fin = intersecciones.get(interseccion_fin_id);
+
                     calle_intersecciones.add(interseccion);
 
-                    Interseccion interseccion_fin = intersecciones.get(interseccion_fin_id);
-                    Segmento segmento = null;
+                    Segmento segmento = switch (tipo) {
+                        case 0 -> {
+                            boolean pasaje_bidireccional = division[2].equals("true");
 
-                    switch (tipo) {
-                        case 0:
-                            boolean bidireccional = division[2].equals("true");
-                            segmento = new Pasaje(calles.size(), interseccion, interseccion_fin, 0, true, true, bidireccional);
-                            break;
-                        case 1:
-                            segmento = new Avenida(calles.size(), interseccion, interseccion_fin, 0, true, true, true, (int) Double.parseDouble(division[2]), (int) Double.parseDouble(division[3]));
-                            break;
-                        case 2:
-                            segmento = new Autopista(calles.size(), interseccion, interseccion_fin, 0, true, true, Integer.parseInt(division[4]), (int) Double.parseDouble(division[2]), (int) Double.parseDouble(division[3]));
-                    }
+                            yield new Pasaje(
+                                calles.size(),
+                                interseccion,
+                                interseccion_fin,
+                                segmento_bezier,
+                                true,
+                                pasaje_bidireccional
+                            );
+                        }
+                        case 1 -> {
+                            int avenidaCarrilesInicio = (int) Double.parseDouble(division[2]);
+                            int avenidaCarrilesFin = (int) Double.parseDouble(division[3]);
+
+                            yield new Avenida(
+                                calles.size(),
+                                interseccion,
+                                interseccion_fin,
+                                segmento_bezier,
+                                true,
+                                true,
+                                avenidaCarrilesInicio,
+                                avenidaCarrilesFin
+                            );
+                        }
+                        case 2 -> {
+                            int autopistaCarrilesInicio = (int) Double.parseDouble(division[2]);
+                            int autopistaCarrilesFin = (int) Double.parseDouble(division[3]);
+                            int costo = Integer.parseInt(division[4]);
+
+                            yield new Autopista(
+                                calles.size(),
+                                interseccion,
+                                interseccion_fin,
+                                segmento_bezier,
+                                true,
+                                costo,
+                                autopistaCarrilesInicio,
+                                autopistaCarrilesFin
+                            );
+                        }
+                        default -> null;
+                    };
 
                     calle_segmentos.add(segmento);
                 }
@@ -118,6 +167,8 @@ public class Ciudad {
                 Calle calle = new Calle(nombre, calle_intersecciones.getFirst(), calle_intersecciones.getLast());
                 calle.registrarIntersecciones(calle_intersecciones);
                 calle.registrarSegmentos(calle_segmentos);
+
+                calles.add(calle);
             }
         }
 
@@ -126,7 +177,7 @@ public class Ciudad {
 
     public void cargarViajes(Path path) throws IOException {
         BufferedReader reader = Files.newBufferedReader(path);
-        String linea;
+        String linea = reader.readLine();
 
         while ((linea = reader.readLine()) != null) {
             if (linea.isEmpty())
@@ -138,7 +189,7 @@ public class Ciudad {
             String nombre = division[1];
             Punto inicio = new Punto(division[2], division[3]);
             Punto fin = new Punto(division[4], division[5]);
-            LocalDateTime timestamp = LocalDateTime.parse(division[6]);
+            LocalDateTime timestamp = LocalDateTime.parse(division[6], FORMATTER);
             Motivo motivo = Motivo.valueOf(division[7]);
             Tarifa tarifa = Tarifa.REGULAR;
 

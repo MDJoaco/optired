@@ -8,8 +8,6 @@ import me.jdelg.generadorrutas.rutas.Recorrido;
 import me.jdelg.generadorrutas.transporte.Pasajero;
 import me.jdelg.generadorrutas.transporte.Viaje;
 
-import java.nio.file.Path;
-
 public class ComandoListar implements Comando {
     @Override
     public String nombre() {
@@ -23,20 +21,37 @@ public class ComandoListar implements Comando {
 
     @Override
     public String ejemplo() {
-        return "listar <calles/pasajeros/viajes> [identificador]";
+        return "listar <calles/pasajeros/viajes>"; // Agregar [identificador]
     }
 
-    private String formatoCalle(Calle calle) {
-        return "Calle %s (%d): (%d, %d) -> (%d, %d)".formatted(
+    private String formatoCalle(Calle calle, int accuracy) {
+        return "Calle %s (%f): (%f, %f) -> (%f, %f)".formatted(
                 calle.nombre(),
-                calle.distanciaTotal()
+                calle.distanciaTotal(accuracy),
+                calle.inicio().ubicacion().x(),
+                calle.inicio().ubicacion().y(),
+                calle.fin().ubicacion().x(),
+                calle.fin().ubicacion().y()
         );
     }
 
     private String formatoPasajero(Pasajero pasajero) {
+        return "Pasajero %s: %d viajes".formatted(
+                pasajero.nombre(),
+                pasajero.viajes().size()
+        );
     }
 
     private String formatoViajes(Viaje viaje) {
+        return "Viaje #%d (Tarifa %s) (Motivo %s) (%f, %f) -> (%f, %f)".formatted(
+                viaje.id(),
+                viaje.tarifa().name(),
+                viaje.motivo().name(),
+                viaje.inicio().x(),
+                viaje.inicio().y(),
+                viaje.fin().x(),
+                viaje.fin().y()
+        );
     }
 
     private String formatoRecorridos(Recorrido recorrido) {
@@ -58,13 +73,19 @@ public class ComandoListar implements Comando {
 
         switch (tipo.toLowerCase()) {
             case "calles":
-                for (Calle calle : ciudad.calles()) {
-                    contexto.logger().info(
-                    );
-                }
+                for (Calle calle : ciudad.calles())
+                    contexto.logger().info(formatoCalle(calle, 100));
+
+                break;
             case "pasajeros":
+                for (Pasajero pasajero : ciudad.pasajeros())
+                    contexto.logger().info(formatoPasajero(pasajero));
+
                 break;
             case "viajes":
+                for (Viaje viaje : ciudad.viajes())
+                    contexto.logger().info(formatoViajes(viaje));
+
                 break;
             case "recorridos":
                 throw new RuntimeException("Not implemented");

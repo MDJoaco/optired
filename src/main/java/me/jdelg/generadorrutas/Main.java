@@ -2,6 +2,7 @@ package me.jdelg.generadorrutas;
 
 import me.jdelg.generadorrutas.comandos.ComandoAyuda;
 import me.jdelg.generadorrutas.comandos.ComandoCargar;
+import me.jdelg.generadorrutas.comandos.ComandoListar;
 import me.jdelg.generadorrutas.comandos.ComandoSalir;
 import me.jdelg.generadorrutas.consola.Consola;
 
@@ -17,51 +18,11 @@ public class Main {
         consola.registrar(new ComandoSalir());
         consola.registrar(new ComandoAyuda());
         consola.registrar(new ComandoCargar());
+        consola.registrar(new ComandoListar());
 
         consola.valor("ciudad", ciudad);
 
         consola.corriendo(true);
         consola.loop();
-
-        /*
-        String tripsPath = argumentos.string();
-        Path path = Path.of(tripsPath);
-
-        if (!Files.isRegularFile(path)) {
-            logger.warning("Trips path provided is not a file!");
-            System.exit(0);
-            return;
-        }
-
-        List<Transit> transits = new ArrayList<>();
-
-        try (BufferedReader reader = Files.newBufferedReader(path)) {
-            int index = 0;
-
-            while (true) {
-                if (index == 0) {
-                    index++;
-                    continue;
-                }
-
-                String line = reader.readLine();
-
-                if (line == null)
-                    break;
-
-                Transit transit = Transit.readTransit(line.split(","));
-
-                transits.add(transit);
-
-                index++;
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        List<Passenger> passengers = Transit.toPassengers(transits);
-
-        // Do something.
-         */
     }
 }

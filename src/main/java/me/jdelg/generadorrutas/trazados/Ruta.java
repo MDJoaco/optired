@@ -57,11 +57,11 @@ public abstract class Ruta {
             registrarSegmento(segmento);
     }
 
-    public double distanciaTotal() {
+    public double distanciaTotal(int accuracy) {
         double distancia = 0;
 
         for (Segmento segmento : segmentos())
-            distancia += segmento.longitud();
+            distancia += segmento.longitud(accuracy);
 
         return distancia;
     }

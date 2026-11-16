@@ -20,4 +20,28 @@ public class Viaje {
         this.motivo = motivo;
         this.tarifa = tarifa;
     }
+
+    public int id() {
+        return id;
+    }
+
+    public Punto inicio() {
+        return inicio;
+    }
+
+    public Punto fin() {
+        return fin;
+    }
+
+    public LocalDateTime timestamp() {
+        return timestamp;
+    }
+
+    public Motivo motivo() {
+        return motivo;
+    }
+
+    public Tarifa tarifa() {
+        return tarifa;
+    }
 }

@@ -8,17 +8,15 @@ public abstract class Segmento {
     private final int id;
     private final Interseccion inicio;
     private final Interseccion fin;
-    private final double radio;
-    private final boolean mayor;
+    private final Punto bezier;
     private final boolean abierto;
     private final ArrayList<Punto> paradas;
 
-    public Segmento(int id, Interseccion inicio, Interseccion fin, double radio, boolean mayor, boolean abierto) {
+    public Segmento(int id, Interseccion inicio, Interseccion fin, Punto bezier, boolean abierto) {
         this.id = id;
         this.inicio = inicio;
         this.fin = fin;
-        this.radio = radio;
-        this.mayor = mayor;
+        this.bezier = bezier;
         this.abierto = abierto;
         this.paradas = new ArrayList<>();
     }
@@ -35,12 +33,8 @@ public abstract class Segmento {
         return fin;
     }
 
-    public double radio() {
-        return radio;
-    }
-
-    public boolean mayor() {
-        return mayor;
+    public Punto bezier() {
+        return bezier;
     }
 
     public boolean abierto() {
@@ -53,21 +47,20 @@ public abstract class Segmento {
 
     // TODO: Crear métodos de edición de paradas.
 
-    public double longitud() {
-        double distancia = inicio.ubicacion().distancia(fin.ubicacion());
-        double absradio = Math.abs(radio);
+    public double longitud(int accuracy) {
+        double longitud = 0;
+        Punto previo = inicio.ubicacion();
 
-        if (absradio == 0)
-            return distancia;
+        for (int i = 1; i <= accuracy; i++) {
+            double t = i / accuracy;
+            double u = 1 - t;
+            double x = u * u * inicio.ubicacion().x() + 2 * u * t * bezier.x() + t * t * fin.ubicacion().x();
+            double y = u * u * inicio.ubicacion().y() + 2 * u * t * bezier.y() + t * t * fin.ubicacion().y();
 
-        if (distancia > 2 * absradio)
-            throw new ArithmeticException("Radio muy pequeño");
+            longitud += Math.hypot(x - previo.x(), y - previo.y());
+            previo = new Punto(x, y);
+        }
 
-        double theta = 2 * Math.asin(distancia / (2 * absradio));
-
-        if (mayor)
-            theta = 2 * Math.PI - theta;
-
-        return absradio * theta;
+        return longitud;
     }
 }
