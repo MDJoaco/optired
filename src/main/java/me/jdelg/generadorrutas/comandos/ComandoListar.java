@@ -7,6 +7,7 @@ import me.jdelg.generadorrutas.rutas.Calle;
 import me.jdelg.generadorrutas.rutas.Recorrido;
 import me.jdelg.generadorrutas.transporte.Pasajero;
 import me.jdelg.generadorrutas.transporte.Viaje;
+import me.jdelg.generadorrutas.trazados.Interseccion;
 
 public class ComandoListar implements Comando {
     @Override
@@ -21,17 +22,30 @@ public class ComandoListar implements Comando {
 
     @Override
     public String ejemplo() {
-        return "listar <calles/pasajeros/viajes>"; // Agregar [identificador]
+        return "listar <calles/pasajeros/viajes> [identificador]";
+    }
+
+    private String formatoInterseccion(Interseccion interseccion) {
+        return "Intersección: (%f, %f)".formatted(
+                interseccion.ubicacion().x(),
+                interseccion.ubicacion().y()
+        );
     }
 
     private String formatoCalle(Calle calle, int accuracy) {
-        return "Calle %s (%f): (%f, %f) -> (%f, %f)".formatted(
+        StringBuilder builder = new StringBuilder();
+
+        for (Interseccion interseccion : calle.intersecciones())
+            builder.append("\n - ").append(formatoInterseccion(interseccion));
+
+        return "Calle %s (%f): (%f, %f) -> (%f, %f):%s".formatted(
                 calle.nombre(),
                 calle.distanciaTotal(accuracy),
                 calle.inicio().ubicacion().x(),
                 calle.inicio().ubicacion().y(),
                 calle.fin().ubicacion().x(),
-                calle.fin().ubicacion().y()
+                calle.fin().ubicacion().y(),
+                builder.toString()
         );
     }
 
@@ -43,14 +57,15 @@ public class ComandoListar implements Comando {
     }
 
     private String formatoViajes(Viaje viaje) {
-        return "Viaje #%d (Tarifa %s) (Motivo %s) (%f, %f) -> (%f, %f)".formatted(
+        return "Viaje #%d (Tarifa %s) (Motivo %s) (%f, %f) -> (%f, %f) [%s]".formatted(
                 viaje.id(),
                 viaje.tarifa().name(),
                 viaje.motivo().name(),
                 viaje.inicio().x(),
                 viaje.inicio().y(),
                 viaje.fin().x(),
-                viaje.fin().y()
+                viaje.fin().y(),
+                viaje.timestamp().toString()
         );
     }
 

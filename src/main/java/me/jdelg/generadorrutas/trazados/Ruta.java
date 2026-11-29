@@ -2,7 +2,9 @@ package me.jdelg.generadorrutas.trazados;
 
 import java.util.ArrayList;
 
-public abstract class Ruta {
+import me.jdelg.generadorrutas.Printable;
+
+public abstract class Ruta implements Printable {
     private final ArrayList<Interseccion> intersecciones;
     private final String nombre;
     //private final String operador;
@@ -64,5 +66,27 @@ public abstract class Ruta {
             distancia += segmento.longitud(accuracy);
 
         return distancia;
+    }
+
+    public String toPrintableString(Printable.Format format) {
+        switch (format) {
+            case HUMAN_READABLE:
+                return "Ruta %s (%f): %d intersecciones, %d segmentos".formatted(
+                    nombre,
+                    distanciaTotal(10),
+                    intersecciones().size(),
+                    segmentos().size()
+                );
+            case MACHINE_READABLE:
+                return "%s;[%s]".formatted(
+                    nombre,
+                    segmentos().stream()
+                        .map(segmento -> segmento.toPrintableString(format))
+                        .reduce((a, b) -> a + "," + b)
+                        .orElse("")
+                );
+            default:
+                throw new RuntimeException("Formato no soportado: " + format);
+        }
     }
 }

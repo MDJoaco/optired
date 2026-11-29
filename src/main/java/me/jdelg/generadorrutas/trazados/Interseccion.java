@@ -1,10 +1,11 @@
 package me.jdelg.generadorrutas.trazados;
 
+import me.jdelg.generadorrutas.Printable;
 import me.jdelg.generadorrutas.Punto;
 
 import java.util.ArrayList;
 
-public class Interseccion {
+public class Interseccion implements Printable {
     private final Punto ubicacion;
     private final ArrayList<Segmento> segmentos;
 
@@ -26,5 +27,23 @@ public class Interseccion {
 
     public ArrayList<Segmento> segmentos() {
         return new ArrayList<>(segmentos); // Retorna clon
+    }
+
+    @Override
+    public String toPrintableString(Printable.Format format) {
+        switch (format) {
+            case HUMAN_READABLE:
+                return "Intersección: (%f, %f)".formatted(
+                    ubicacion.x(),
+                    ubicacion.y()
+                );
+            case MACHINE_READABLE:
+                return "%f;%f".formatted(
+                    ubicacion.x(),
+                    ubicacion.y()
+                );
+            default:
+                throw new RuntimeException("Formato no soportado: " + format);
+        }
     }
 }

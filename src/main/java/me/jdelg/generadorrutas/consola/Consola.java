@@ -47,6 +47,8 @@ public class Consola {
     public void loop() {
         Scanner scanner = new Scanner(System.in);
 
+        logger.info("Iniciando consola...");
+
         while (corriendo) {
             String[] linea = scanner.nextLine().split(" ");
 
@@ -68,5 +70,8 @@ public class Consola {
             else if (codigo != 0)
                 logger.warning("El comando terminó la ejecución con errores.");
         }
+
+        logger.info("Finalizando consola...");
+        scanner.close();
     }
 }
