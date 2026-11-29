@@ -29,10 +29,10 @@ public class ComandoFormato implements Comando {
 
         switch (formato.toLowerCase()) {
             case "humano":
-                contexto.valor("output", Printable.Format.HUMAN_READABLE);
+                contexto.consola().valor("output", Printable.Format.HUMAN_READABLE);
                 break;
             case "maquina":
-                contexto.valor("output", Printable.Format.MACHINE_READABLE);
+                contexto.consola().valor("output", Printable.Format.MACHINE_READABLE);
                 break;
             default:
                 contexto.logger().warning("Formato desconocido: %s".formatted(formato));

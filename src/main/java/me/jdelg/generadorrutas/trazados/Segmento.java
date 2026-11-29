@@ -1,10 +1,11 @@
 package me.jdelg.generadorrutas.trazados;
 
+import me.jdelg.generadorrutas.Printable;
 import me.jdelg.generadorrutas.Punto;
 
 import java.util.ArrayList;
 
-public abstract class Segmento {
+public abstract class Segmento implements Printable {
     private final int id;
     private final Interseccion inicio;
     private final Interseccion fin;
@@ -62,5 +63,29 @@ public abstract class Segmento {
         }
 
         return longitud;
+    }
+
+    public String toPrintableString(Printable.Format format) {
+        switch (format) {
+            case HUMAN_READABLE:
+                return "Segmento #%d: (%f, %f) -> (%f, %f) [Bezier: (%f, %f)]".formatted(
+                    id,
+                    inicio.ubicacion().x(),
+                    inicio.ubicacion().y(),
+                    fin.ubicacion().x(),
+                    fin.ubicacion().y(),
+                    bezier.x(),
+                    bezier.y()
+                );
+            case MACHINE_READABLE:
+                return "%d;%s;%s;%s".formatted(
+                    id,
+                    inicio.toPrintableString(format),
+                    fin.toPrintableString(format),
+                    bezier.toPrintableString(format)
+                );
+            default:
+                throw new RuntimeException("Formato no soportado: " + format);
+        }
     }
 }

@@ -1,6 +1,6 @@
 package me.jdelg.generadorrutas;
 
-public class Punto {
+public class Punto implements Printable {
     private double x;
     private double y;
 
@@ -35,5 +35,17 @@ public class Punto {
         }
 
         return false;
+    }
+
+    @Override
+    public String toPrintableString(Printable.Format format) {
+        switch (format) {
+            case HUMAN_READABLE:
+                return "(%f, %f)".formatted(x, y);
+            case MACHINE_READABLE:
+                return "%f;%f".formatted(x, y);
+            default:
+                throw new RuntimeException("Formato no soportado: " + format);
+        }
     }
 }
