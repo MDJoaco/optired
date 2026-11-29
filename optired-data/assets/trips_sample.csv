@@ -1,0 +1,21 @@
+id,name,initial_x,initial_y,final_x,final_y,timestamp,motive
+0,Juan Pérez,338.3,228.3,403.7,503.3,09:30:12 03/03/2026,educacion
+1,Lucas Leal,423.3,35.3,403.7,503.3,09:43 03/03/2026,trabajo
+2,Emilio García,381.3,481.3,403.7,503.3,10:11 03/03/2026,servicio
+3,Felipe Castelblanco,48.3,281.3,403.7,503.3,10:52 03/03/2026,comercio
+4,Joaquín Freire,10.4,500.3,403.7,503.3,11:02 03/03/2026,cultural
+5,Israel Toro,8.3,392.3,403.7,503.3,13:05 03/03/2026,ocio
+6,Cristian Toro,499.5,184.3,403.7,503.3,13:20 03/03/2026,residencial
+7,Mauricio Delgado,230.3,38.3,403.7,503.3,15:18 03/03/2026,transurbano
+8,Amaia Trigo,400.3,274.3,403.7,503.3,09:30 03/03/2026,educacion
+9,Javiera Pirul,5.6,193.3,403.7,503.3,09:45 03/03/2026,trabajo
+10,Juan Ruíz,103.3,473.3,403.7,503.3,10:11 03/03/2026,servicio
+11,Ignacio Villarroel,415.7,332.3,403.7,503.3,10:52 03/03/2026,comercio
+12,Emily Rifo,200.8,177.3,403.7,503.3,11:02 03/03/2026,cultural
+13,Boris Verdugo,115.3,471.3,403.7,503.3,13:05 03/03/2026,ocio
+14,Leonardo Causa,178.2,89.3,403.7,503.3,13:20 03/03/2026,residencial
+15,Ricardo Garrido,94.3,483.3,403.7,503.3,15:18 03/03/2026,transurbano
+16,Alexis Sanchez,227.86,283.3,403.7,503.3,10:11 03/03/2026,servicio
+17,Arturo Vidal,67.3,389.3,403.7,503.3,10:52 03/03/2026,comercio
+18,Emilia Prat,420.69,318.3,403.7,503.3,11:02 03/03/2026,cultural
+19,Antonia Cifuentes,381.3,481.3,403.7,503.3,13:05 03/03/2026,ocio
