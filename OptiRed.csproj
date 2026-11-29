@@ -10,7 +10,8 @@
 
   <ItemGroup>
 	<Folder Include="Executables\" />
+	<Folder Include="Entries\" />
     <Resource Include="Assets\mogus.jpg" />
+	<Resource Include="Assets\Logo.png" />
   </ItemGroup>
-
 </Project>

@@ -14,7 +14,7 @@ namespace OptiRed
             InitializeComponent();
         }
 
-        private void btnNuevoProyecto_Click(object sender, RoutedEventArgs e)
+        private void NuevoProyecto_Click(object sender, RoutedEventArgs e)
         {
             OpenFolderDialog dialog = new OpenFolderDialog
             {
@@ -37,7 +37,7 @@ namespace OptiRed
             }
         }
 
-        private void btnEditarProyecto_Click(object sender, RoutedEventArgs e)
+        private void EditarProyecto_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
             {

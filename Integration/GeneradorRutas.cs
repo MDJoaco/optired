@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 
-namespace OptiRed
+namespace OptiRed.Integration
 {
     internal class GeneradorRutas
     {

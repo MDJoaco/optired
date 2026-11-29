@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using OptiRed.Integration;
+using System.Windows;
 
 namespace OptiRed
 {
