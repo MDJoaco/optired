@@ -37,7 +37,13 @@ public abstract class Ruta implements Printable {
         ArrayList<Segmento> segmentos = new ArrayList<>();
 
         for (Interseccion interseccion : intersecciones) {
-            segmentos.addAll(interseccion.segmentos());
+            for (Segmento segmento : interseccion.segmentos()) {
+                if (intersecciones.contains(segmento.inicio())
+                        && intersecciones.contains(segmento.fin())
+                        && !segmentos.contains(segmento)) {
+                    segmentos.add(segmento);
+                }
+            }
         }
 
         return segmentos;
