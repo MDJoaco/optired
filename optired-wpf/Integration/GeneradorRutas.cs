@@ -116,6 +116,17 @@ namespace OptiRed.Integration
             if (prioridad.Any(char.IsWhiteSpace))
                 throw new ArgumentException("Priority must be a single command argument.", nameof(prioridad));
 
+            string prioridadComando = prioridad.ToLowerInvariant() switch
+            {
+                "normal" => "normal",
+                "menos-rutas" => "menos-rutas",
+                "comodidad" => "comodidad",
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(prioridad),
+                    prioridad,
+                    "Use 'normal', 'menos-rutas', or 'comodidad'.")
+            };
+
             if (!Running())
             {
                 MessageBox.Show("The Java process is not running.");
@@ -124,7 +135,7 @@ namespace OptiRed.Integration
 
             try
             {
-                IReadOnlyList<string> response = EjecutarComando($"generar {prioridad}");
+                IReadOnlyList<string> response = EjecutarComando($"generar {prioridadComando}");
                 if (response.Contains("Rutas generadas correctamente!"))
                     return 0;
 
@@ -137,6 +148,9 @@ namespace OptiRed.Integration
                 return 2;
             }
         }
+
+        public int GenerarRutas(bool priorizarMenosRutas) =>
+            GenerarRutas(priorizarMenosRutas ? "menos-rutas" : "comodidad");
 
         public IReadOnlyList<CalleModel> ListarCalles() =>
             Listar("calles", CalleModel.ParseMachineRecord);

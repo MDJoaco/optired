@@ -30,7 +30,9 @@ import java.util.Set;
 
 public class Ciudad {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd");
-    private static final double UMBRAL_SIMILITUD_RECORRIDOS = 0.3;
+    private static final double UMBRAL_SIMILITUD_NORMAL = 0.3;
+    private static final double UMBRAL_SIMILITUD_MENOS_RECORRIDOS = 0.25;
+    private static final double UMBRAL_SIMILITUD_COMODIDAD = 0.35;
     private final ArrayList<Calle> calles = new ArrayList<>();
     private final ArrayList<Pasajero> pasajeros = new ArrayList<>();
     private final ArrayList<Recorrido> recorridos = new ArrayList<>();
@@ -99,20 +101,20 @@ public class Ciudad {
             }
 
             if (fase == 2) {
-                /*
-                Inicio, fin, intersecciones, nombre
-                nombre, tipo, inter_id_1, bezier_x_1, bezier_y_1, inter_id_2...
-                 */
+                // Cada tramo contiene una intersección inicial, un control Bezier y la siguiente intersección.
                 String nombre = division[0];
                 int tipo = Integer.parseInt(division[1]);
                 int inicio_ids = tipo + 3;
+                Interseccion inicioCalle = intersecciones.get(Integer.parseInt(division[inicio_ids]));
+                Interseccion finCalle = intersecciones.get(
+                        Integer.parseInt(division[division.length - 1])
+                );
                 ArrayList<Interseccion> calle_intersecciones = new ArrayList<>();
                 ArrayList<Segmento> calle_segmentos = new ArrayList<>();
 
-                int n = division.length - 3;
-                for (int i = inicio_ids; i < n; i+=3) {
+                for (int i = inicio_ids; i + 3 < division.length; i += 3) {
                     int interseccion_id = Integer.parseInt(division[i]);
-                    int interseccion_fin_id = Integer.parseInt(division[i + 3 > n ? inicio_ids : i + 3]);
+                    int interseccion_fin_id = Integer.parseInt(division[i + 3]);
                     double segmento_bezier_x = Double.parseDouble(division[i + 1]);
                     double segmento_bezier_y = Double.parseDouble(division[i + 2]);
                     Punto segmento_bezier = new Punto(segmento_bezier_x, segmento_bezier_y);
@@ -172,7 +174,10 @@ public class Ciudad {
                     calle_segmentos.add(segmento);
                 }
 
-                Calle calle = new Calle(nombre, calle_intersecciones.getFirst(), calle_intersecciones.getLast());
+                if (finCalle != inicioCalle)
+                    calle_intersecciones.add(finCalle);
+
+                Calle calle = new Calle(nombre, inicioCalle, finCalle);
                 calle.registrarIntersecciones(calle_intersecciones);
                 calle.registrarSegmentos(calle_segmentos);
 
@@ -220,6 +225,17 @@ public class Ciudad {
     }
 
     public void generarRecorridos() {
+        generarRecorridos(UMBRAL_SIMILITUD_NORMAL);
+    }
+
+    public void generarRecorridos(boolean priorizarMenosRutas) {
+        double umbralSimilitud = priorizarMenosRutas
+                ? UMBRAL_SIMILITUD_MENOS_RECORRIDOS
+                : UMBRAL_SIMILITUD_COMODIDAD;
+        generarRecorridos(umbralSimilitud);
+    }
+
+    private void generarRecorridos(double umbralSimilitud) {
         recorridos.clear();
 
         ArrayList<Segmento> segmentos = new ArrayList<>();
@@ -249,7 +265,7 @@ public class Ciudad {
                 if (camino == null)
                     continue;
 
-                GrupoRecorrido grupo = grupoPara(destino, camino, grupos);
+                GrupoRecorrido grupo = grupoPara(destino, camino, grupos, umbralSimilitud);
                 for (Segmento segmento : camino)
                     grupo.recorrido.registrarSegmento(segmento);
                 grupo.recorrido.registrarParadero(inicio.punto);
@@ -266,11 +282,12 @@ public class Ciudad {
     private GrupoRecorrido grupoPara(
             Proyeccion destino,
             List<Segmento> camino,
-            ArrayList<GrupoRecorrido> grupos
+            ArrayList<GrupoRecorrido> grupos,
+            double umbralSimilitud
     ) {
         Set<Segmento> segmentosCamino = new HashSet<>(camino);
         GrupoRecorrido mejorGrupo = null;
-        double mejorSimilitud = UMBRAL_SIMILITUD_RECORRIDOS;
+        double mejorSimilitud = umbralSimilitud;
 
         for (GrupoRecorrido grupo : grupos) {
             Set<Segmento> segmentosGrupo = new HashSet<>(grupo.recorrido.segmentos());
