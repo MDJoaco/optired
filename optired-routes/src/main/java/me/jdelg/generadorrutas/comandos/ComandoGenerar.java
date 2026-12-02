@@ -1,6 +1,5 @@
 package me.jdelg.generadorrutas.comandos;
 
-import java.nio.file.Path;
 import java.util.logging.Level;
 
 import me.jdelg.generadorrutas.Ciudad;
@@ -15,12 +14,12 @@ public class ComandoGenerar implements Comando {
 
     @Override
     public String descripcion() {
-        return "Genera rutas a partir de un archivo de entrada.";
+        return "Genera rutas según la prioridad elegida.";
     }
 
     @Override
     public String ejemplo() {
-        return "generar <prioridad>";
+        return "generar <normal/menos-rutas/comodidad>";
     }
 
     @Override
@@ -30,13 +29,18 @@ public class ComandoGenerar implements Comando {
 
         Ciudad ciudad = contexto.valor("ciudad", Ciudad.class);
 
-        //String prioridad = contexto.argumentos().siguiente();
-
-        //if (camino == null)
-        //    return -1;
+        String prioridad = contexto.argumentos().siguiente().toLowerCase();
 
         try {
-            ciudad.generarRecorridos();
+            switch (prioridad) {
+                case "normal" -> ciudad.generarRecorridos();
+                case "menos-rutas" -> ciudad.generarRecorridos(true);
+                case "comodidad" -> ciudad.generarRecorridos(false);
+                default -> {
+                    contexto.logger().warning("Prioridad desconocida: %s".formatted(prioridad));
+                    return -1;
+                }
+            }
 
             contexto.logger().info("Rutas generadas correctamente!");
         } catch (Exception e) {
