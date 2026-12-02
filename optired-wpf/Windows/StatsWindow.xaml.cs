@@ -26,7 +26,7 @@ namespace OptiRed.Windows
             lblTotalPasajeros.Content = totalPasajeros;
             lblTotalRecorridos.Content = totalRecorridos;
             lblTotalViajes.Content = totalViajes;
-            lblPasajerosRecorrido.Content = totalViajes;
+            lblPasajerosRecorrido.Content = pasajerosRecorrido;
 
         }
     }

@@ -61,18 +61,6 @@
             VerticalAlignment="Center"
             HorizontalAlignment="Center"
             Margin="3">
-            <Label Content="Total Pasajeros"
-                   Width="140"
-                   Foreground="White"/>
-            <Label x:Name="lblTotalDistancia"
-                   Content="### km"
-                   Width="120"
-                   Foreground="White"/>
-        </DockPanel>
-        <DockPanel
-            VerticalAlignment="Center"
-            HorizontalAlignment="Center"
-            Margin="3">
             <Label Content="Pasajeros por recorrido"
                    Width="140"
                    Foreground="White"/>
