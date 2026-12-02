@@ -5,81 +5,83 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed.Windows"
         mc:Ignorable="d"
-        Title="OptiRed v1.0" Height="450" Width="800" Background="#FF202020">
-    <Grid>
-        <Canvas Background="#FF242424">
+        Title="Estadísticas - OptiRed" MaxHeight="260" MaxWidth="270" MinHeight="260" MinWidth="270"  Background="#FF202020">
 
-            <Border Background="#FF2D2D2D" 
-        BorderBrush="#FF3F3F3F" 
-        BorderThickness="1" 
-        CornerRadius="8" 
-        Padding="15,5,15,5" 
-        Width="380"
-        Canvas.Left="20" 
-        Canvas.Top="45">
+    <StackPanel
+        VerticalAlignment="Center">
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Total Calles"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblTotalCalles"
+                   Content="### calles"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Total Pasajeros"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblTotalPasajeros"
+                   Content="### pasajeros"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Total Recorridos"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblTotalRecorridos"
+                   Content="### recorridos"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Total Viajes"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblTotalViajes"
+                   Content="### viajes"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Total Pasajeros"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblTotalDistancia"
+                   Content="### km"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+        <DockPanel
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Margin="3">
+            <Label Content="Pasajeros por recorrido"
+                   Width="140"
+                   Foreground="White"/>
+            <Label x:Name="lblPasajerosRecorrido"
+                   Content="###"
+                   Width="120"
+                   Foreground="White"/>
+        </DockPanel>
+    </StackPanel>
 
-                <StackPanel>
 
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Total Pasajeros Procesados" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblTotalPasajeros" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"><Run Text="102"/><Run Language="es-cl" Text="."/><Run Text="948"/></TextBlock>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Total Rutas Generadas" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblRutasGeneradas" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"><Run Language="es-cl" Text="243"/></TextBlock>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Paradero con Mayor Demanda" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblParaderoTop" Text="P. Plaza Italia" Foreground="#FFE53935" FontSize="15" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Paradero con Menor Demanda" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblParaderoBot" Text="P. Manquehue" Foreground="#FFE53935" FontSize="15" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Promedio de Pasajeros por Micro" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblPromedioMicro" Text="42 pas." Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Distancia Total de Rutas" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblDistanciaTotal1" Text="128,4 km" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Hora Punta Registrada" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblHoraPunta" Text="8:00 AM" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                    <Border BorderBrush="#FF3F3F3F" BorderThickness="0,0,0,1" Padding="0,10">
-                        <DockPanel>
-                            <TextBlock Text="Hora Baja Registrada" Foreground="#FFBABABA" FontSize="14" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="lblHoraBaja" Text="22:00 PM" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-
-                </StackPanel>
-            </Border>
-
-            <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Center" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Top"/>
-        </Canvas>
-    </Grid>
 </Window>
