@@ -1,0 +1,49 @@
+﻿<Window x:Class="OptiRed.Windows.MapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:OptiRed.Windows"
+        mc:Ignorable="d"
+        Title="MapWindow" Height="450" Width="800" Background="#FF222222">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400*"/>
+            <ColumnDefinition Width="400*"/>
+        </Grid.ColumnDefinitions>
+
+        <Canvas Background="#FF242424" Margin="0,0,0,434" Grid.ColumnSpan="2">
+
+            <Menu Background="#FF9E9E9E" Canvas.Left="0" Canvas.Top="0" Width="800" Height="22">
+                <MenuItem Header="_Archivo">
+                    <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"/>
+                    <MenuItem Header="_Abrir Proyecto" InputGestureText="Ctrl+O"/>
+                    <MenuItem Header="Guardar Como" InputGestureText="Ctrl+Shift+S"/>
+                    <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"/>
+                </MenuItem>
+                <MenuItem Header="Editar"/>
+                <MenuItem Header="Vista"/>
+                <MenuItem Header="Ayuda">
+                    <MenuItem Header="Aqui habria docmunetación si hubiera"/>
+                </MenuItem>
+
+            </Menu>
+            <Image
+        x:Name="imgMap"
+        Source="/Assets/mogus.jpg"
+        RenderTransformOrigin="0.5,0.5" Height="412" Canvas.Top="22" Width="800">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform/>
+                        <SkewTransform/>
+                        <RotateTransform Angle="-0.01"/>
+                        <TranslateTransform/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+
+            <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Center" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Top"/>
+        </Canvas>
+
+    </Grid>
+</Window>
