@@ -21,5 +21,10 @@ namespace OptiRed.Windows
         {
             InitializeComponent();
         }
+
+        private void btnVolver_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }
