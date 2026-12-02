@@ -1,9 +1,6 @@
 ﻿using OptiRed.Integration;
 using OptiRed.Models;
 using OptiRed.Windows;
-using System.Globalization;
-using System.IO;
-using System.Windows;
 
 namespace OptiRed
 {
@@ -20,6 +17,7 @@ namespace OptiRed
         public MainWindow(string projectFilePath)
         {
             InitializeComponent();
+
             _project = new OrpProject(projectFilePath);
             _generatorRutas = new GeneradorRutas("Executables", "optired-rutas.jar");
             _generadorDatos = new GeneradorDatos("Executables", "optired-datos.exe");
@@ -28,59 +26,23 @@ namespace OptiRed
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             lblPasajeros.Content = "Loading project data...";
-            await LoadFromORPAsync();
+            _generator.Start();
+
+            LoadORPData();
         }
 
-        private Task<bool>? _loadFromORPTask;
-
-        private Task<bool> LoadFromORPAsync()
+        private bool LoadORPData()
         {
-            if (_loadFromORPTask is { IsCompleted: false })
-                return _loadFromORPTask;
-
-            return _loadFromORPTask = LoadFromORPCoreAsync();
-        }
-
-        private async Task<bool> LoadFromORPCoreAsync()
-        {
-            btnConfiguracion.IsEnabled = false;
-            try
+            if (!_project.ContainsProperty("TRIPS") || !_project.ContainsProperty("MAP"))
             {
-                if (!_project.ContainsProperty("TRIPS") || !_project.ContainsProperty("MAP"))
-                {
-                    MessageBox.Show(this, "The ORP project does not contain the required properties for trips and map.", "Missing properties", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return false;
-                }
-
-                string? tripsPath = _project.GetPathValue("TRIPS");
-                string? mapPath = _project.GetPathValue("MAP");
-                try
-                {
-                    (int pasajeros, int viajes) = await Task.Run(() =>
-                    {
-                        if (_generatorRutas.CargarViajes(tripsPath!) != 0 ||
-                            _generatorRutas.CargarMapa(mapPath!) != 0)
-                            return (-1, -1);
-
-                        return (_generatorRutas.ListarPasajeros().Count, _generatorRutas.ListarViajes().Count);
-                    });
-
-                    if (pasajeros < 0)
-                        return false;
-
-                    lblPasajeros.Content = $"{pasajeros} pasajeros, {viajes} viajes";
-                    return true;
-                }
-                catch (Exception ex) when (ex is IOException or InvalidOperationException or FormatException or ArgumentException or TimeoutException)
-                {
-                    MessageBox.Show(this, $"Unable to load project data from Java:{Environment.NewLine}{ex.Message}", "Java communication failed", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return false;
-                }
+                MessageBox.Show(this, "The ORP project file is missing required properties, add them in the configuration window.");
+                return false;
             }
-            finally
-            {
-                btnConfiguracion.IsEnabled = true;
-            }
+
+            _generatorRutas.CargarViajes(_project.GetPathValue("TRIPS"));
+            _generatorRutas.CargarMapa(_project.GetPathValue("MAP"));
+
+            return true;
         }
 
         protected override void OnClosed(EventArgs e)
@@ -123,7 +85,7 @@ namespace OptiRed
             }
 
             string executableDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Executables", "optired-data", "assets");
-            string outputFile = Path.Combine(_project.ParentDirectory, $"trips-{Guid.NewGuid():N}.csv");
+            string outputFile = Path.Combine(_project.ParentDirectory, $"trips.csv");
             DateTimeOffset now = DateTimeOffset.UtcNow;
 
             btnGenerarDatos.IsEnabled = false;
@@ -166,12 +128,12 @@ namespace OptiRed
                 return;
             }
 
-            await LoadFromORPAsync();
+            LoadORPData();
         }
 
         private async void btnGenerarRutas_Click(object sender, RoutedEventArgs e)
         {
-            if (!await LoadFromORPAsync())
+            if (!LoadORPData())
                 return;
 
             btnGenerarRutas.IsEnabled = false;

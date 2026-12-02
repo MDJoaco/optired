@@ -1,146 +1,94 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Windows;
 using OptiRed.Models;
 
 namespace OptiRed.Integration
 {
-    internal class GeneradorRutas
+    internal sealed class GeneradorRutas
     {
-        private readonly object _comandoLock = new();
-        private readonly object _inicioLock = new();
-        private readonly string _contenidos;
-        private readonly string _ejecutable;
+        private const string CommandCompleteMarker = "__OPTIRED_COMANDO_FIN_";
+        private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(2);
+
+        private readonly object _commandLock = new();
+        private readonly string _jarPath;
         private Process? _javaProcess;
-        private Task? _inicioTask;
-        private volatile bool _stopRequested;
-        private bool _formatoMaquina;
+        private bool _machineFormat;
 
         public GeneradorRutas(string contenidos, string ejecutable)
         {
-            _contenidos = contenidos;
-            _ejecutable = ejecutable;
+            ArgumentException.ThrowIfNullOrWhiteSpace(contenidos);
+            ArgumentException.ThrowIfNullOrWhiteSpace(ejecutable);
+
+            _jarPath = Path.GetFullPath(
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, contenidos, ejecutable));
         }
 
         public void Start()
         {
-            lock (_inicioLock)
+            RunOnWorker(() =>
             {
-                if (_stopRequested || Running() || (_inicioTask != null && !_inicioTask.IsCompleted))
-                    return;
-
-                _inicioTask = Task.Run(StartCore);
-            }
-        }
-
-        private void StartCore()
-        {
-            _javaProcess?.Dispose();
-            _javaProcess = null;
-
-            try
-            {
-                string jarPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _contenidos, _ejecutable);
-                if (!File.Exists(jarPath))
-                    throw new FileNotFoundException("Java executable not found.", jarPath);
-
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "java",
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    RedirectStandardInput = true,
-                    StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
-                    StandardOutputEncoding = Encoding.UTF8,
-                    StandardErrorEncoding = Encoding.UTF8
-                };
-                startInfo.ArgumentList.Add("-Duser.language=en");
-                startInfo.ArgumentList.Add("-Duser.country=US");
-                startInfo.ArgumentList.Add("-jar");
-                startInfo.ArgumentList.Add(jarPath);
-
-                _javaProcess = Process.Start(startInfo);
-                if (_javaProcess == null)
-                    throw new InvalidOperationException("Failed to start the Java process.");
-
-                if (_stopRequested)
-                {
-                    StopProcess();
-                    return;
-                }
-
-                _javaProcess.OutputDataReceived += (_, e) =>
-                {
-                    if (e.Data != null)
-                        Debug.WriteLine(e.Data);
-                };
-                _javaProcess.BeginOutputReadLine();
-
-                if (EstablecerFormatoMaquina() != 0)
-                    throw new InvalidOperationException("Java did not accept the startup command 'formato maquina'.");
-            }
-            catch (Exception ex)
-            {
-                StopProcess();
-                throw new InvalidOperationException("Failed to initialize the Java process. Ensure Java is installed and the bundled JAR is current.", ex);
-            }
-        }
-
-        private void EnsureStarted()
-        {
-            Start();
-
-            Task? startupTask;
-            lock (_inicioLock)
-                startupTask = _inicioTask;
-
-            startupTask?.GetAwaiter().GetResult();
+                lock (_commandLock)
+                    StartLocked();
+            });
         }
 
         public bool Running()
         {
-            lock (_comandoLock)
-                return _javaProcess != null && !_javaProcess.HasExited;
+            lock (_commandLock)
+                return IsRunningLocked();
         }
 
         public string Ayuda(string? comando = null)
         {
-            EnsureStarted();
-
-            if (string.IsNullOrWhiteSpace(comando))
-                return string.Join(Environment.NewLine, EjecutarComando("ayuda"));
-
-            if (comando.Any(char.IsWhiteSpace))
+            if (!string.IsNullOrWhiteSpace(comando) && comando.Any(char.IsWhiteSpace))
                 throw new ArgumentException("Command names cannot contain whitespace.", nameof(comando));
 
-            return string.Join(Environment.NewLine, EjecutarComando($"ayuda {comando}"));
+            string command = string.IsNullOrWhiteSpace(comando)
+                ? "ayuda"
+                : $"ayuda {comando}";
+            return string.Join(Environment.NewLine, ExecuteCommand(command));
         }
 
-        public int CargarMapa(string camino)
-        {
-            return Cargar("mapa", camino, "map");
-        }
+        public int CargarMapa(string camino) => Cargar("mapa", camino, "map");
 
-        public int CargarViajes(string camino)
-        {
-            return Cargar("viajes", camino, "trips");
-        }
+        public int CargarViajes(string camino) => Cargar("viajes", camino, "trips");
 
         public int EstablecerFormato(bool maquina)
         {
-            EnsureStarted();
-            return EstablecerFormatoCore(maquina ? "maquina" : "humano");
+            return RunOnWorker(() =>
+            {
+                lock (_commandLock)
+                {
+                    StartLocked();
+
+                    string formato = maquina ? "maquina" : "humano";
+                    try
+                    {
+                        IReadOnlyList<string> response = ExecuteCommandLocked($"formato {formato}");
+                        if (!response.Contains(
+                                $"Formato de salida establecido a: {formato}",
+                                StringComparer.Ordinal))
+                        {
+                            Debug.WriteLine(string.Join(Environment.NewLine, response));
+                            return 3;
+                        }
+
+                        _machineFormat = maquina;
+                        return 0;
+                    }
+                    catch (Exception ex) when (IsCommunicationError(ex))
+                    {
+                        Debug.WriteLine($"Error communicating with Java process: {ex}");
+                        return 2;
+                    }
+                }
+            });
         }
 
         public int GenerarRutas(string prioridad)
         {
-            EnsureStarted();
             ArgumentException.ThrowIfNullOrWhiteSpace(prioridad);
-            if (prioridad.Any(char.IsWhiteSpace))
-                throw new ArgumentException("Priority must be a single command argument.", nameof(prioridad));
 
             string prioridadComando = prioridad.ToLowerInvariant() switch
             {
@@ -153,29 +101,11 @@ namespace OptiRed.Integration
                     "Use 'normal', 'menos-rutas', or 'comodidad'.")
             };
 
-            if (!Running())
-            {
-                MessageBox.Show("The Java process is not running.");
-                return 1;
-            }
-
-            try
-            {
-                IReadOnlyList<string> response = EjecutarComando($"generar {prioridadComando}");
-                if (response.Contains("Rutas generadas correctamente!"))
-                    return 0;
-
-                MessageBox.Show(string.Join(Environment.NewLine, response));
-                return 3;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
-                return 2;
-            }
+            return RunStatusCommand(
+                $"generar {prioridadComando}",
+                "Rutas generadas correctamente!",
+                "generating routes");
         }
-
-        
 
         public IReadOnlyList<CalleModel> ListarCalles() =>
             Listar("calles", CalleModel.ParseMachineRecord);
@@ -189,197 +119,324 @@ namespace OptiRed.Integration
         public IReadOnlyList<RecorridoModel> ListarRecorridos() =>
             Listar("recorridos", RecorridoModel.ParseMachineRecord);
 
-        private int Cargar(string tipo, string camino, string nombreTipo)
+        public void Stop()
         {
-            EnsureStarted();
-
-            if (!Running())
+            RunOnWorker(() =>
             {
-                MessageBox.Show("The Java process is not running.");
-                return 1;
-            }
+                lock (_commandLock)
+                {
+                    Process? process = _javaProcess;
+                    if (process == null)
+                        return;
 
-            try
-            {
-                IReadOnlyList<string> response = EjecutarComando($"cargar {tipo} \"{camino}\"");
-                if (response.Contains("Datos cargados correctamente!"))
-                    return 0;
+                    try
+                    {
+                        if (!process.HasExited)
+                        {
+                            try
+                            {
+                                ExecuteCommandLocked("salir");
+                            }
+                            catch (Exception ex) when (IsCommunicationError(ex))
+                            {
+                                Debug.WriteLine($"Error sending the Java shutdown command: {ex}");
+                            }
 
-                MessageBox.Show($"Error loading {nombreTipo}:{Environment.NewLine}{string.Join(Environment.NewLine, response)}");
-                return 3;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
-                return 2;
-            }
+                            if (!process.HasExited && !process.WaitForExit(5000))
+                            {
+                                process.Kill(entireProcessTree: true);
+                                process.WaitForExit();
+                            }
+                        }
+                    }
+                    catch (Exception ex) when (IsCommunicationError(ex))
+                    {
+                        Debug.WriteLine($"Error stopping Java process: {ex}");
+                        if (!process.HasExited)
+                        {
+                            process.Kill(entireProcessTree: true);
+                            process.WaitForExit();
+                        }
+                    }
+                    finally
+                    {
+                        process.Dispose();
+                        _javaProcess = null;
+                        _machineFormat = false;
+                    }
+                }
+            });
         }
 
-        private int EstablecerFormatoMaquina() => EstablecerFormatoCore("maquina");
-
-        private int EstablecerFormatoCore(string formato)
+        private int Cargar(string tipo, string camino, string nombreTipo)
         {
-            if (!Running())
-            {
-                MessageBox.Show("The Java process is not running.");
-                return 1;
-            }
+            ArgumentException.ThrowIfNullOrWhiteSpace(camino);
+            string path = Path.GetFullPath(camino);
+            if (path.Contains('"') || path.Contains('\r') || path.Contains('\n'))
+                throw new ArgumentException("The file path cannot contain quotes or line breaks.", nameof(camino));
 
+            return RunStatusCommand(
+                $"cargar {tipo} \"{path}\"",
+                "Datos cargados correctamente!",
+                $"loading {nombreTipo}");
+        }
+
+        private int RunStatusCommand(string command, string successMessage, string action)
+        {
             try
             {
-                IReadOnlyList<string> response = EjecutarComando($"formato {formato}");
-                if (response.Contains($"Formato de salida establecido a: {formato}"))
-                {
-                    lock (_comandoLock)
-                        _formatoMaquina = formato == "maquina";
+                IReadOnlyList<string> response = ExecuteCommand(command);
+                if (response.Contains(successMessage, StringComparer.Ordinal))
                     return 0;
-                }
 
-                Debug.WriteLine(string.Join(Environment.NewLine, response));
+                Debug.WriteLine(
+                    $"Java reported an error while {action}:{Environment.NewLine}{string.Join(Environment.NewLine, response)}");
                 return 3;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (IsCommunicationError(ex))
             {
-                Debug.WriteLine($"Error communicating with Java process: {ex}");
+                Debug.WriteLine($"Error communicating with Java while {action}: {ex}");
                 return 2;
             }
         }
 
         private IReadOnlyList<T> Listar<T>(string tipo, Func<string, T> parse)
         {
-            EnsureStarted();
-
-            lock (_comandoLock)
+            return RunOnWorker(() =>
             {
-                if (EstablecerFormatoMaquina() != 0)
-                    throw new InvalidOperationException($"Unable to set Java output to machine format before listing {tipo}.");
+                lock (_commandLock)
+                {
+                    StartLocked();
+                    if (!_machineFormat)
+                        SetMachineFormatLocked();
 
-                return EjecutarComando($"listar {tipo}")
-                    .Select(record =>
-                    {
-                        try
+                    return ExecuteCommandLocked($"listar {tipo}")
+                        .Select(record =>
                         {
-                            return parse(record);
-                        }
-                        catch (FormatException ex)
-                        {
-                            throw new FormatException($"Java returned an invalid machine-format record while listing {tipo}: {record}", ex);
-                        }
-                    })
-                    .ToArray();
-            }
+                            try
+                            {
+                                return parse(record);
+                            }
+                            catch (FormatException ex)
+                            {
+                                throw new FormatException(
+                                    $"Java returned an invalid machine-format record while listing {tipo}: {record}",
+                                    ex);
+                            }
+                        })
+                        .ToArray();
+                }
+            });
         }
 
-        private IReadOnlyList<string> EjecutarComando(string comando)
+        private IReadOnlyList<string> ExecuteCommand(string command)
         {
-            lock (_comandoLock)
+            return RunOnWorker(() =>
             {
-                if (_javaProcess == null || _javaProcess.HasExited)
-                    throw new InvalidOperationException("The Java process is not running.");
-
-                _javaProcess.StandardInput.WriteLine(comando);
-                _javaProcess.StandardInput.Flush();
-
-                List<string> output = [];
-                string? line;
-                while (true)
+                lock (_commandLock)
                 {
-                    try
-                    {
-                        line = _javaProcess.StandardError.ReadLineAsync()
-                            .WaitAsync(TimeSpan.FromMinutes(2))
-                            .GetAwaiter()
-                            .GetResult();
-                    }
-                    catch (TimeoutException)
-                    {
-                        if (!_javaProcess.HasExited)
-                            _javaProcess.Kill();
-                        throw new TimeoutException($"Java did not complete '{comando}' within two minutes.");
-                    }
+                    StartLocked();
+                    return ExecuteCommandLocked(command);
+                }
+            });
+        }
 
-                    if (line == null)
-                        break;
+        private static void RunOnWorker(Action action) =>
+            Task.Factory.StartNew(
+                    action,
+                    CancellationToken.None,
+                    TaskCreationOptions.LongRunning,
+                    TaskScheduler.Default)
+                .GetAwaiter()
+                .GetResult();
 
-                    string message = QuitarPrefijoLogger(line);
-                    if (message.StartsWith("Consola iniciada.", StringComparison.Ordinal))
-                        continue;
+        private static T RunOnWorker<T>(Func<T> action) =>
+            Task.Factory.StartNew(
+                    action,
+                    CancellationToken.None,
+                    TaskCreationOptions.LongRunning,
+                    TaskScheduler.Default)
+                .GetAwaiter()
+                .GetResult();
 
-                    if (message == "__OPTired_COMMAND_COMPLETE__" ||
-                        message.StartsWith("Tiempo de ejecuci", StringComparison.Ordinal))
-                        return output;
+        private void StartLocked()
+        {
+            if (IsRunningLocked())
+                return;
 
-                    output.Add(message);
+            DisposeProcessLocked();
+            if (!File.Exists(_jarPath))
+                throw new FileNotFoundException("Java executable not found.", _jarPath);
+
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = "java",
+                WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                RedirectStandardInput = true,
+                StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+            };
+            startInfo.ArgumentList.Add("-Dfile.encoding=UTF-8");
+            startInfo.ArgumentList.Add("-jar");
+            startInfo.ArgumentList.Add(_jarPath);
+
+            _javaProcess = new Process { StartInfo = startInfo };
+            bool initialized = false;
+            try
+            {
+                if (!_javaProcess.Start())
+                    throw new InvalidOperationException("Failed to start the Java process.");
+
+                _javaProcess.OutputDataReceived += (_, e) =>
+                {
+                    if (e.Data != null)
+                        Debug.WriteLine(e.Data);
+                };
+                _javaProcess.BeginOutputReadLine();
+
+                IReadOnlyList<string> response = ExecuteCommandLocked("formato maquina");
+                if (!response.Contains(
+                        "Formato de salida establecido a: maquina",
+                        StringComparer.Ordinal))
+                {
+                    throw new InvalidOperationException(
+                        $"Java did not accept the startup command 'formato maquina'.{Environment.NewLine}{string.Join(Environment.NewLine, response)}");
                 }
 
-                throw new IOException($"Java process ended before completing '{comando}'.{Environment.NewLine}{string.Join(Environment.NewLine, output)}");
+                _machineFormat = true;
+                initialized = true;
+            }
+            catch (Exception ex) when (IsCommunicationError(ex))
+            {
+                throw new InvalidOperationException(
+                    "Failed to initialize the Java process. Ensure Java is installed and the bundled JAR is current.",
+                    ex);
+            }
+            finally
+            {
+                if (!initialized)
+                    DisposeProcessLocked();
             }
         }
 
-        private static string QuitarPrefijoLogger(string line)
+        private void SetMachineFormatLocked()
         {
-            int endOfPrefix = line.IndexOf("] ", StringComparison.Ordinal);
+            IReadOnlyList<string> response = ExecuteCommandLocked("formato maquina");
+            if (!response.Contains(
+                    "Formato de salida establecido a: maquina",
+                    StringComparer.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"Unable to set Java output to machine format before listing.{Environment.NewLine}{string.Join(Environment.NewLine, response)}");
+            }
+
+            _machineFormat = true;
+        }
+
+        private IReadOnlyList<string> ExecuteCommandLocked(string command)
+        {
+            Process process = _javaProcess
+                ?? throw new InvalidOperationException("The Java process is not running.");
+            if (process.HasExited)
+                throw new InvalidOperationException("The Java process is not running.");
+
+            process.StandardInput.WriteLine(command);
+            process.StandardInput.Flush();
+
+            List<string> output = [];
+            while (true)
+            {
+                string? line;
+                try
+                {
+                    line = process.StandardError.ReadLineAsync()
+                        .WaitAsync(CommandTimeout)
+                        .GetAwaiter()
+                        .GetResult();
+                }
+                catch (TimeoutException)
+                {
+                    if (!process.HasExited)
+                    {
+                        process.Kill(entireProcessTree: true);
+                        process.WaitForExit();
+                    }
+
+                    DisposeProcessLocked();
+                    throw new TimeoutException($"Java did not complete '{command}' within {CommandTimeout}.");
+                }
+
+                if (line == null)
+                {
+                    throw new IOException(
+                        $"Java process ended before completing '{command}'.{Environment.NewLine}{string.Join(Environment.NewLine, output)}");
+                }
+
+                string message = RemoveLoggerPrefix(line);
+                if (message.StartsWith("Consola iniciada.", StringComparison.Ordinal))
+                    continue;
+
+                if (message == CommandCompleteMarker ||
+                    message.StartsWith("Tiempo de ejecución:", StringComparison.Ordinal))
+                {
+                    return output;
+                }
+
+                output.Add(message);
+            }
+        }
+
+        private bool IsRunningLocked() => _javaProcess != null && !_javaProcess.HasExited;
+
+        private void DisposeProcessLocked()
+        {
+            if (_javaProcess == null)
+                return;
+
+            try
+            {
+                if (!_javaProcess.HasExited)
+                {
+                    _javaProcess.Kill(entireProcessTree: true);
+                    _javaProcess.WaitForExit();
+                }
+            }
+            catch (Exception ex) when (IsCommunicationError(ex))
+            {
+                Debug.WriteLine($"Error terminating Java process: {ex}");
+            }
+            finally
+            {
+                _javaProcess.Dispose();
+                _javaProcess = null;
+                _machineFormat = false;
+            }
+        }
+
+        private static string RemoveLoggerPrefix(string line)
+        {
+            if (line.Length < 22 ||
+                line[4] != '-' ||
+                line[7] != '-' ||
+                line[10] != ' ' ||
+                line[13] != ':' ||
+                line[16] != ':' ||
+                line[19] != ' ' ||
+                line[20] != '[')
+            {
+                return line;
+            }
+
+            int endOfPrefix = line.IndexOf("] ", 20, StringComparison.Ordinal);
             return endOfPrefix < 0 ? line : line[(endOfPrefix + 2)..];
         }
 
-        public void Stop()
-        {
-            _stopRequested = true;
-            Process? javaProcess = Volatile.Read(ref _javaProcess);
-            if (javaProcess != null)
-            {
-                try
-                {
-                    if (!javaProcess.HasExited)
-                        javaProcess.Kill();
-                }
-                catch (InvalidOperationException)
-                {
-                }
-                catch (System.ComponentModel.Win32Exception ex)
-                {
-                    Debug.WriteLine($"Error interrupting Java startup: {ex}");
-                }
-            }
-
-            Task? startupTask;
-            lock (_inicioLock)
-                startupTask = _inicioTask;
-
-            startupTask?.GetAwaiter().GetResult();
-            StopProcess();
-        }
-
-        private void StopProcess()
-        {
-            lock (_comandoLock)
-            {
-                if (_javaProcess == null)
-                    return;
-
-                try
-                {
-                    if (Running())
-                    {
-                        _javaProcess.StandardInput.WriteLine("salir");
-                        _javaProcess.StandardInput.Flush();
-                        if (!_javaProcess.WaitForExit(5000))
-                        {
-                            _javaProcess.Kill();
-                            _javaProcess.WaitForExit();
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"Error stopping Java process: {ex}");
-                }
-                finally
-                {
-                    _javaProcess.Dispose();
-                    _javaProcess = null;
-                }
-            }
-        }
+        private static bool IsCommunicationError(Exception exception) =>
+            exception is IOException or InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception;
     }
 }

@@ -5,12 +5,11 @@ import me.jdelg.generadorrutas.Printable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 import java.util.logging.Logger;
 
 public class Consola {
-    private static final String MARCADOR_FIN_COMANDO = "__OPTired_COMMAND_COMPLETE__";
+    private static final String MARCADOR_FIN_COMANDO = "__OPTIRED_COMANDO_FIN_";
     private final ArrayList<Comando> comandos = new ArrayList<>();
     private final HashMap<String, Object> valores = new HashMap<>();
     private final Logger logger;
@@ -48,16 +47,17 @@ public class Consola {
     }
 
     public void loop() {
-        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+        Scanner scanner = new Scanner(System.in);
 
         logger.info("Consola iniciada. Escribe 'ayuda' para ver los comandos disponibles.");
 
-        while (corriendo && scanner.hasNextLine()) {
-            String entrada = scanner.nextLine().replaceFirst("^\\uFEFF", "").trim();
+        while (corriendo) {
+            String entrada = scanner.nextLine();
+
             if (entrada.isEmpty())
                 continue;
 
-            String[] linea = entrada.split("\\s+");
+            String[] linea = entrada.split(" ");
 
             Argumentos argumentos = new Argumentos(linea);
             ContextoComando contexto = new ContextoComando(argumentos, logger, this, valores);
@@ -67,7 +67,6 @@ public class Consola {
 
             if (comando == null) {
                 logger.info("Ese comando no existe! Usa 'ayuda' para mostrar una lista de comandos.");
-                registrarFinComando();
                 continue;
             }
 
@@ -78,17 +77,14 @@ public class Consola {
                 logger.info("Uso incorrecto! Ejemplo: %s".formatted(comando.ejemplo()));
             else if (codigo != 0)
                 logger.warning("El comando terminó la ejecución con errores.");
-
-            logger.info("Tiempo de ejecución: %d ms".formatted(System.currentTimeMillis() - timer));
-            registrarFinComando();
+            
+            if (valores.get("output") == Printable.Format.MACHINE_READABLE)
+                logger.info(MARCADOR_FIN_COMANDO);
+            else
+                logger.info("Tiempo de ejecución: %d ms".formatted(System.currentTimeMillis() - timer));
         }
 
         logger.info("Finalizando consola...");
         scanner.close();
-    }
-
-    private void registrarFinComando() {
-        if (valores.get("output") == Printable.Format.MACHINE_READABLE)
-            logger.info(MARCADOR_FIN_COMANDO);
     }
 }
