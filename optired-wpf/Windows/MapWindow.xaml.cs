@@ -1,4 +1,5 @@
-﻿using System;
+﻿using OptiRed.Integration;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -17,9 +18,12 @@ namespace OptiRed.Windows
     /// </summary>
     public partial class MapWindow : Window
     {
-        public MapWindow()
+        public MapWindow(SegmentosPathElement mapaCalles, SegmentosPathElement mapaRecorridos)
         {
             InitializeComponent();
+
+            callesMapa.Segmentos = mapaCalles.Segmentos;
+            recorridosMapa.Segmentos = mapaRecorridos.Segmentos;
         }
     }
 }

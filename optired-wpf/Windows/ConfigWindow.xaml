@@ -56,15 +56,15 @@
                 SelectedIndex="0">
                     <ComboBoxItem
                     x:Name="optAlgoPasajeros"
-                    Content="Priorizar Pasajeros"
+                    Content="Menos Rutas"
                     Tag="menos-rutas"/>
                     <ComboBoxItem
                     x:Name="optAlgoDistancia"
-                    Content="Priorizar Distancia"
+                    Content="Normal"
                     Tag="normal"/>
                     <ComboBoxItem
                     x:Name="optAlgoTiempo"
-                    Content="Priorizar Tiempo"
+                    Content="Comodidad"
                     Tag="comodidad"/>
                 </ComboBox>
             </DockPanel>

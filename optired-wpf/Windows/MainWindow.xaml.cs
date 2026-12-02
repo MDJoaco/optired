@@ -1,6 +1,9 @@
 ﻿using OptiRed.Integration;
 using OptiRed.Models;
 using OptiRed.Windows;
+using System.Globalization;
+using System.IO;
+using System.Windows;
 
 namespace OptiRed
 {
@@ -26,7 +29,7 @@ namespace OptiRed
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             lblPasajeros.Content = "Loading project data...";
-            _generator.Start();
+            _generatorRutas.Start();
 
             LoadORPData();
         }
@@ -39,10 +42,43 @@ namespace OptiRed
                 return false;
             }
 
-            _generatorRutas.CargarViajes(_project.GetPathValue("TRIPS"));
-            _generatorRutas.CargarMapa(_project.GetPathValue("MAP"));
+            bool allowed = true;
 
-            return true;
+            if (!_project.ContainsProperty("TRIPS"))
+            {
+                MessageBox.Show(this, "No trips have been defined in the project, you can generate some in the main project window.");
+                allowed = false;
+            } else
+            {
+                _generatorRutas.CargarViajes(_project.GetPathValue("TRIPS"));
+
+                var viajes = _generatorRutas.ListarViajes();
+                var pasajeros = _generatorRutas.ListarPasajeros();
+
+                lblPasajeros.Content = $"{pasajeros.Count} pasajeros, {viajes.Count} viajes";
+            }
+
+            if (!_project.ContainsProperty("MAP"))
+            {
+                MessageBox.Show(this, "No map has been defined in the project, you can define one in the configuration window.");
+                allowed = false;
+            }
+            else
+            {
+                _generatorRutas.CargarMapa(_project.GetPathValue("MAP"));
+
+                List<SegmentoModel> segmentosCalles = [];
+                var calles = _generatorRutas.ListarCalles();
+
+                foreach (var calle in calles)
+                {
+                    segmentosCalles.AddRange(calle.Segmentos);
+                }
+
+                callesMapa.Segmentos = segmentosCalles;
+            }
+
+            return allowed;
         }
 
         protected override void OnClosed(EventArgs e)
@@ -63,13 +99,14 @@ namespace OptiRed
             _configWindow.Closed += async (_, _) =>
             {
                 _configWindow = null;
-                await LoadFromORPAsync();
+                LoadORPData();
             };
             _configWindow.ShowDialog();
         }
 
         private void btnMapa_Click(object sender, RoutedEventArgs e)
         {
+            new MapWindow(callesMapa, recorridosMapa).ShowDialog();
         }
 
         private void btnEstadisticas_Click(object sender, RoutedEventArgs e)
@@ -140,26 +177,24 @@ namespace OptiRed
             try
             {
                 string prioridad = _project.GetValue("ALGORITHM") ?? "normal";
-                var segments = await Task.Run(() =>
+
+                if (_generatorRutas.GenerarRutas(prioridad) != 0)
                 {
-                    List<SegmentoModel> segmentosCalles = [];
-                    List<SegmentoModel> segmentosRecorridos = [];
-                    if (_generatorRutas.GenerarRutas(prioridad) != 0)
-                        return (false, segmentosCalles, segmentosRecorridos);
-
-                    foreach (var calle in _generatorRutas.ListarCalles())
-                        segmentosCalles.AddRange(calle.Segmentos);
-                    foreach (var recorrido in _generatorRutas.ListarRecorridos())
-                        segmentosRecorridos.AddRange(recorrido.Segmentos);
-
-                    return (true, segmentosCalles, segmentosRecorridos);
-                });
-
-                if (segments.Item1)
-                {
-                    callesMapa.Segmentos = segments.segmentosCalles;
-                    recorridosMapa.Segmentos = segments.segmentosRecorridos;
+                    MessageBox.Show(this, "Unable to generate routes with Java.", "Route generation failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
                 }
+
+                List<SegmentoModel> segmentosRutas = [];
+                var rutas = _generatorRutas.ListarRecorridos();
+
+                MessageBox.Show(this, $"Se han generado {rutas.Count} rutas.");
+
+                foreach (var ruta in rutas)
+                {
+                    segmentosRutas.AddRange(ruta.Segmentos);
+                }
+
+                recorridosMapa.Segmentos = segmentosRutas;
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or FormatException or ArgumentException or TimeoutException)
             {

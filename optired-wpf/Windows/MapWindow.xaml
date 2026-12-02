@@ -10,12 +10,6 @@
     <Grid>
         <Canvas
             x:Name="canvasMap">
-            <Image x:Name="imgMap"
-                   Stretch="Uniform"
-                   Source="/Assets/mogus.jpg"
-                   Width="{Binding ActualWidth, ElementName=canvasMap}"
-                   Height="{Binding ActualHeight, ElementName=canvasMap}" />
-
             <integration:SegmentosPathElement
                         x:Name="callesMapa"
                         Width="{Binding ActualWidth, ElementName=canvasMap}"

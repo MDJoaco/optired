@@ -109,12 +109,8 @@
 
             <Canvas Grid.Column="1"
                     Grid.RowSpan="3"
-                    x:Name="canvasMap">
-                <Image x:Name="imgMap"
-                       Stretch="Uniform"
-                       Source="/Assets/mogus.jpg"
-                       Width="{Binding ActualWidth, ElementName=canvasMap}"
-                       Height="{Binding ActualHeight, ElementName=canvasMap}" />
+                    x:Name="canvasMap"
+                    Background="DarkGray">
 
                 <integration:SegmentosPathElement
                         x:Name="callesMapa"
