@@ -88,5 +88,10 @@ namespace OptiRed.Windows
                 }
             };
         }
+
+        private void btnVolver_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

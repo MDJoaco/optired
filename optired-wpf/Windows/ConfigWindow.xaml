@@ -5,33 +5,51 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed.Windows"
         mc:Ignorable="d"
-        Title="OptiRed v1.0" Height="450" Width="800">
+        Title="OptiRed v1.0" MinHeight="620" MinWidth="400">
     <Grid Background="#FF212121">
-        <Canvas Background="#FF242424" Margin="0,0,0,450">
+        <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Right" VerticalAlignment="Bottom" Grid.Column="1" Width="75" Click="btnVolver_Click"/>
 
-            <Rectangle Height="3" Width="323" Fill="Black" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Left" Canvas.Left="10" Canvas.Top="159" VerticalAlignment="Top">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform AngleY="0.075"/>
-                        <RotateTransform/>
-                        <TranslateTransform Y="0.065"/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-            </Rectangle>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,15">
+            <Label x:Name="lblProyecto" Content="Datos del Proyecto" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,5"></Label>
+            <DockPanel>
+                <Label x:Name="lblNombre" Content="Nombre" Foreground="White" Width="70"/>
+                <TextBox x:Name="txtNombre" VerticalContentAlignment="Center" Text="Proyecto Sin Título"/>
+            </DockPanel>
+            <DockPanel>
+                <Label x:Name="lblAutor" Content="Autor" Foreground="White" Width="70"/>
+                <TextBox x:Name="txtAutor" VerticalContentAlignment="Center" Text="OptiRed"/>
+            </DockPanel>
 
-            <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Center" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Top"/>
+            <Label x:Name="lblCargar" Content="Carga de datos" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,5"></Label>
+
+            <Button
+                x:Name="btnLoadMapCSV"
+                Content="Cargar mapa CSV"
+                Margin="2"/>
+            <Button
+                x:Name="btnLoadMapIMG"
+                Content="Cargar imagen mapa "
+                Margin="2"/>
+
+            <Button
+                x:Name="btnLoadTripsCSV"
+                Content="Cargar viajes CSV"
+                Margin="2,15,2,2"/>
+
+            <Label x:Name="lblVariables" Content="Variables y filtros" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,5"></Label>
 
             <DockPanel
             x:Name="dockAlgoritmoRutas"
             LastChildFill="False"
             MinWidth="300"
-Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
+            Height="26" 
+            Width="26"
+            Margin="2">
                 <Label
                 x:Name="lblAlgoritmoRutas"
                 Content="Algoritmo:"
-                Margin="5,0,5,0"
-                Foreground="White" Width="72"/>
+                Margin="5,0,0,0"
+                Foreground="White" MinWidth="80"/>
                 <ComboBox
                 x:Name="cbAlgoritmoRutas"
                 Margin="5,0,5,0"
@@ -53,13 +71,13 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
             <DockPanel
                 x:Name="dockFiltroDias"
                 LastChildFill="False"
-                MinWidth="300"
-                Height="26" Canvas.Top="97" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
+                MinWidth="300" Margin="2"
+                Height="26" Width="300" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
                     x:Name="lblFiltroDias"
                     Content="Día Semana:"
-                    Margin="5,0,5,0"
-                    Foreground="White" Width="77"/>
+                    Margin="5,0,0,0"
+                    Foreground="White" MinWidth="80"/>
                 <ComboBox
                     x:Name="cbFiltroDias"
                     Margin="5,0,5,0"
@@ -90,33 +108,33 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
             <DockPanel
                 x:Name="dockFiltroHoras"
                 LastChildFill="False"
-                MinWidth="300"
+                MinWidth="300" Margin="2"
                 Height="26" Canvas.Top="128" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Label
                     x:Name="lblFiltroHoras"
                     Content="Hora:"
-                    Margin="5,0,5,0"
-                    Foreground="White" Width="77"/>
+                    Margin="5,0,0,0"
+                    Foreground="White" MinWidth="80"/>
                 <ComboBox
                     x:Name="cbFiltroHoras"
                     Margin="5,0,5,0"
                     SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="opt"
-                        Content="Lunes"/>
+                        Content="00:00 AM"/>
                 </ComboBox>
             </DockPanel>
-            <Label Content="Filtrar por:" HorizontalAlignment="Center" Canvas.Left="8" Canvas.Top="66" VerticalAlignment="Top" Foreground="White" Width="112"/>
+            <Label Content="Filtrar por:" HorizontalAlignment="Center" Margin="5,8,0,0" VerticalAlignment="Top" Foreground="White" Width="112"/>
             <DockPanel
                 x:Name="dockConexionMetro"
-                LastChildFill="False"
-                MinWidth="300"
+                LastChildFill="True"
+                MinWidth="300" Margin="2"
                 Height="26" Canvas.Top="165" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
                     x:Name="lblConexionMetro"
                     Content="Conexión Metro:"
                     Margin="5,0,5,0"
-                    Foreground="White" Width="105"/>
+                    Foreground="White" Width="171"/>
                 <ComboBox
                     x:Name="cbConexionMetro"
                     Margin="5,0,5,0"
@@ -129,9 +147,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockParaderosAltaDemanda"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="196" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
@@ -151,19 +169,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <Rectangle Height="3" Width="323" Fill="Black" RenderTransformOrigin="0.5,0.5" HorizontalAlignment="Left" Canvas.Left="10" Canvas.Top="64" VerticalAlignment="Top">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform AngleY="0.075"/>
-                        <RotateTransform/>
-                        <TranslateTransform Y="0.065"/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-            </Rectangle>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockParaderosEstudiantiles"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="258" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
@@ -183,9 +191,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockZonasComerciales"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="297" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
@@ -205,9 +213,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockZonasSalud"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="328" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
@@ -227,9 +235,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockZonasEstudiantes"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="359" Width="300" Canvas.Left="8" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Label
@@ -249,9 +257,9 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <DockPanel
+            <DockPanel Margin="2"
                 x:Name="dockParaderosBajaDemanda"
-                LastChildFill="False"
+                LastChildFill="True"
                 MinWidth="300"
                 Height="26" Canvas.Top="227" Width="300" Canvas.Left="9" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <Label
@@ -271,18 +279,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                         Content="Ocultar"/>
                 </ComboBox>
             </DockPanel>
-            <Rectangle Height="3" Width="323" Fill="Black" RenderTransformOrigin="0.5,0.5" Canvas.Left="10" Canvas.Top="289" HorizontalAlignment="Center" VerticalAlignment="Top">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform AngleY="0.075"/>
-                        <RotateTransform/>
-                        <TranslateTransform Y="0.065"/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-            </Rectangle>
 
-        </Canvas>
-
+        </StackPanel>
     </Grid>
 </Window>

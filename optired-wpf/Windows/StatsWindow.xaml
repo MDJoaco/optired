@@ -22,19 +22,6 @@
                     </TransformGroup>
                 </Image.RenderTransform>
             </Image>
-            <Rectangle x:Name="rect2" Fill="#FFE30000" RadiusX="5" RadiusY="5" Height="25" Canvas.Left="471" Canvas.Top="38" Width="313"/>
-            <Label x:Name="lblNombreMapa" Content="Providencia" Foreground="White" HorizontalContentAlignment="Center" Height="26" Canvas.Left="471" Canvas.Top="37" Width="313"/>
-            <Rectangle x:Name="rect3" Fill="#FFE30000" Height="344" Canvas.Left="471" Canvas.Top="38" Width="5"/>
-            <Rectangle x:Name="rect1" Fill="#FFE30000" RenderTransformOrigin="0.5,0.5" Height="5" Canvas.Left="474" Canvas.Top="377" Width="310">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleY="-1"/>
-                        <SkewTransform/>
-                        <RotateTransform/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-            </Rectangle>
 
             <Border Background="#FF2D2D2D" 
         BorderBrush="#FF3F3F3F" 
