@@ -8,20 +8,21 @@
         Title="OptiRed v1.0" Height="450" Width="800" Background="#FFC3C3C3">
     <Grid HorizontalAlignment="Center" Width="800">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="413*"/>
-            <ColumnDefinition Width="282*"/>
+            <ColumnDefinition Width="475*"/>
+            <ColumnDefinition Width="256*"/>
         </Grid.ColumnDefinitions>
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="44*"/>
-            <RowDefinition Height="36*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Rectangle Height="434" Grid.RowSpan="2" Width="325" Fill="#FF202020" Grid.Column="1"/>
-        <Label x:Name="lblWelcome" Content="Bienvenido &#xD;&#xA;   de nuevo" HorizontalContentAlignment="Right" VerticalAlignment="Top" FontSize="54" HorizontalAlignment="Right" Height="197" Margin="0,106,37,0" Width="323" Grid.RowSpan="2"/>
+        <Rectangle Height="434" Grid.RowSpan="3" Width="325" Fill="#FF202020" Grid.ColumnSpan="2" Margin="475,0,0,0"/>
+        <Label x:Name="lblWelcome" Content="Bienvenido &#xD;&#xA;   de nuevo" HorizontalContentAlignment="Right" VerticalAlignment="Center" FontSize="54" HorizontalAlignment="Right" Height="180" Margin="0,0,60,30" Width="323" Grid.RowSpan="3"/>
 
-        <Button x:Name="btnNuevoProyecto" Grid.Column="1" Content="Nuevo Proyecto" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Top" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Foreground="White" Margin="24,90,0,0" Click="NuevoProyecto_Click"/>
-        <Button x:Name="btnEditarProyecto" Grid.Column="1" Content="Editar Proyecto" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Top" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Margin="24,180,0,0" Foreground="White" Click="EditarProyecto_Click"/>
-        <Button x:Name="btnPreferencias" Grid.Column="1" Content="Preferencias" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Top" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Margin="24,32,0,0" Grid.Row="1" Foreground="White"/>
+        <Button x:Name="btnNuevoProyecto" Grid.Row="0" Grid.Column="1" Content="Nuevo Proyecto" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Bottom" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Margin="24,0,0,0" Foreground="White"  Click="NuevoProyecto_Click" />
+        <Button x:Name="btnEditarProyecto" Grid.Row="1" Grid.Column="1"  Content="Editar Proyecto" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Center" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Margin="24,0,0,0" Foreground="White" Click="EditarProyecto_Click" />
+        <Button x:Name="btnPreferencias" Grid.Row="2" Grid.Column="1" Content="Preferencias" HorizontalContentAlignment="Left" HorizontalAlignment="Left" VerticalAlignment="Top" Height="44" Width="236" FontSize="24" Background="{x:Null}" BorderBrush="{x:Null}" Margin="24,0,0,0"  Foreground="White" />
     </Grid>
 </Window>

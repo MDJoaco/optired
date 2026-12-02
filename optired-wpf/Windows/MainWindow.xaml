@@ -136,9 +136,9 @@
                 x:Name="imgMap"
                 HorizontalAlignment="Left"
                 Height="250"
-                VerticalAlignment="Center"
+                VerticalAlignment="Top"
                 Width="250"
-                Source="/Assets/mogus.jpg" Margin="75,0,0,0" Grid.Row="1"/>
+                Source="/Assets/mogus.jpg" Margin="75,83,0,0" Grid.RowSpan="3"/>
             <Button
                 Grid.Column="1"
                 Grid.Row="2"
