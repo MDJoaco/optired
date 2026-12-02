@@ -9,7 +9,10 @@
         Title="OptiRed v1.0" MinHeight="450" MinWidth="800" Background="#FF222222">
     <Grid>
         <Canvas
-            x:Name="canvasMap">
+            x:Name="canvasMap"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            >
             <integration:SegmentosPathElement
                         x:Name="callesMapa"
                         Width="{Binding ActualWidth, ElementName=canvasMap}"
