@@ -1,0 +1,54 @@
+﻿using OptiRed.Integration;
+using System.Windows;
+
+namespace OptiRed
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        private string _projectFilePath;
+        private GeneradorRutas _generatorRutas;
+        private volatile bool _windowClosed;
+
+        public MainWindow(string projectFilePath)
+        {
+            InitializeComponent();
+            _projectFilePath = projectFilePath;
+            _generatorRutas = new GeneradorRutas("Executables", "optired-rutas.jar");
+            Loaded += (_, _) =>
+            {
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        _generatorRutas.Start();
+                    }
+                    catch (Exception ex)
+                    {
+                        if (!_windowClosed)
+                        {
+                            Dispatcher.BeginInvoke(() => MessageBox.Show(
+                                this,
+                                $"Failed to initialize the route generator: {ex.Message}",
+                                "OptiRed",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error));
+                        }
+                    }
+                    finally
+                    {
+                        if (_windowClosed)
+                            _generatorRutas.Stop();
+                    }
+                });
+            };
+            Closed += (_, _) =>
+            {
+                _windowClosed = true;
+                _generatorRutas.Stop();
+            };
+        }
+    }
+}

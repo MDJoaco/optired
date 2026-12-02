@@ -13,11 +13,11 @@
             <Label x:Name="lblProyecto" Content="Datos del Proyecto" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,5"></Label>
             <DockPanel>
                 <Label x:Name="lblNombre" Content="Nombre" Foreground="White" Width="70"/>
-                <TextBox x:Name="txtNombre" VerticalContentAlignment="Center" Text="Proyecto Sin Título"/>
+                <TextBox x:Name="txtNombre" VerticalContentAlignment="Center" Text="Proyecto Sin Título" TextChanged="txtNombre_TextChanged"/>
             </DockPanel>
             <DockPanel>
                 <Label x:Name="lblAutor" Content="Autor" Foreground="White" Width="70"/>
-                <TextBox x:Name="txtAutor" VerticalContentAlignment="Center" Text="OptiRed"/>
+                <TextBox x:Name="txtAutor" VerticalContentAlignment="Center" Text="OptiRed" TextChanged="txtAutor_TextChanged_1"/>
             </DockPanel>
 
             <Label x:Name="lblCargar" Content="Carga de datos" Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,5"></Label>

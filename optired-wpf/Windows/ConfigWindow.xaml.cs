@@ -17,10 +17,13 @@ namespace OptiRed.Windows
         public ConfigWindow(OrpProject project)
         {
             ArgumentNullException.ThrowIfNull(project);
+            _loading = true;
             InitializeComponent();
             _project = project;
 
-            _loading = true;
+            txtNombre.Text = _project.GetValue("PROJECT NAME") ?? string.Empty;
+            txtAutor.Text = _project.GetValue("AUTHOR") ?? string.Empty;
+
             LoadSetting(cbAlgoritmoRutas, "ALGORITHM");
             LoadSetting(cbFiltroDias, "FILTER_DAY");
             LoadSetting(cbFiltroHoras, "FILTER_HOUR");
@@ -43,8 +46,6 @@ namespace OptiRed.Windows
             BindSetting(cbZonasComerciales, "COMMERCIAL_ZONES");
             BindSetting(cbZonasSalud, "HEALTH_ZONES");
             BindSetting(cbZonasEstudiantes, "STUDENT_ZONES");
-            btnVolver.Click += (_, _) => Close();
-
         }
 
         private void LoadSetting(ComboBox comboBox, string property)
@@ -93,7 +94,7 @@ namespace OptiRed.Windows
 
         private void btnVolver_Click(object sender, RoutedEventArgs e)
         {
-
+            Close();
         }
 
         private void btnLoadMapCSV_Click(object sender, RoutedEventArgs e)
@@ -106,9 +107,7 @@ namespace OptiRed.Windows
             };
 
             if (openFileDialog.ShowDialog() == true)
-            {
-                _project.SetProperty("MAP", openFileDialog.FileName);
-            }
+                ImportProjectFile(openFileDialog.FileName, "MAP", "map", ".csv", "map CSV");
         }
 
         private void btnLoadMapIMG_Click(object sender, RoutedEventArgs e)
@@ -121,9 +120,7 @@ namespace OptiRed.Windows
             };
 
             if (openFileDialog.ShowDialog() == true)
-            {
-                _project.SetProperty("IMG", openFileDialog.FileName);
-            }
+                ImportProjectFile(openFileDialog.FileName, "IMG", "map", Path.GetExtension(openFileDialog.FileName), "map image");
         }
 
         private void btnLoadTripsCSV_Click(object sender, RoutedEventArgs e)
@@ -136,9 +133,52 @@ namespace OptiRed.Windows
             };
 
             if (openFileDialog.ShowDialog() == true)
+                ImportProjectFile(openFileDialog.FileName, "TRIPS", "trips", ".csv", "trip CSV");
+        }
+
+        private void ImportProjectFile(string sourcePath, string property, string filePrefix, string extension, string description)
+        {
+            string fileName = $"{filePrefix}-{Guid.NewGuid():N}{extension}";
+            string destinationPath = Path.Combine(_project.ParentDirectory, fileName);
+            bool copied = false;
+
+            try
             {
-                _project.SetProperty("TRIPS", openFileDialog.FileName);
+                File.Copy(sourcePath, destinationPath);
+                copied = true;
+                _project.SetProperty(property, fileName);
             }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (copied)
+                {
+                    try
+                    {
+                        File.Delete(destinationPath);
+                    }
+                    catch (Exception cleanupException) when (cleanupException is IOException or UnauthorizedAccessException)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Unable to remove incomplete project import '{destinationPath}': {cleanupException}");
+                    }
+                }
+
+                MessageBox.Show(this, $"Unable to load {description}:{Environment.NewLine}{ex.Message}", "OptiRed", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void txtNombre_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_loading || sender == null || txtNombre == null || txtNombre.Text == null || _project == null)
+                return;
+
+            _project.SetProperty("PROJECT NAME", txtNombre.Text);
+        }
+
+        private void txtAutor_TextChanged_1(object sender, TextChangedEventArgs e)
+        {
+            if (_loading || sender == null || txtAutor == null || txtAutor.Text == null || _project == null)
+                return;
+            _project.SetProperty("AUTHOR", txtAutor.Text);
         }
     }
 }

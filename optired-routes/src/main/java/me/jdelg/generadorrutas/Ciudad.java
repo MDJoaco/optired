@@ -18,18 +18,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
 public class Ciudad {
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd");
+    private static final List<DateTimeFormatter> FORMATTERS = List.of(
+            DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd"),
+            DateTimeFormatter.ofPattern("HH:mm:ss dd/MM/yyyy"),
+            DateTimeFormatter.ofPattern("HH:mm yyyy-MM-dd"),
+            DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy")
+    );
     private static final double UMBRAL_SIMILITUD_NORMAL = 0.3;
     private static final double UMBRAL_SIMILITUD_MENOS_RECORRIDOS = 0.25;
     private static final double UMBRAL_SIMILITUD_COMODIDAD = 0.35;
@@ -68,7 +75,12 @@ public class Ciudad {
     }
 
     public void cargarMapa(Path path) throws IOException {
-        BufferedReader reader = Files.newBufferedReader(path);
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            cargarMapa(reader);
+        }
+    }
+
+    private void cargarMapa(BufferedReader reader) throws IOException {
         int fase = 0;
         String linea;
 
@@ -184,8 +196,6 @@ public class Ciudad {
                 calles.add(calle);
             }
         }
-
-        reader.close();
     }
 
     public void cargarViajes(Path path) throws IOException {
@@ -202,8 +212,8 @@ public class Ciudad {
             String nombre = division[1];
             Punto inicio = new Punto(division[2], division[3]);
             Punto fin = new Punto(division[4], division[5]);
-            LocalDateTime timestamp = LocalDateTime.parse(division[6], FORMATTER);
-            Motivo motivo = Motivo.valueOf(division[7]);
+            LocalDateTime timestamp = parseTimestamp(division[6]);
+            Motivo motivo = parseMotivo(division[7]);
             Tarifa tarifa = Tarifa.REGULAR;
 
             if (division.length == 9)
@@ -222,6 +232,31 @@ public class Ciudad {
         }
 
         reader.close();
+    }
+
+    private static LocalDateTime parseTimestamp(String value) {
+        for (DateTimeFormatter formatter : FORMATTERS) {
+            try {
+                return LocalDateTime.parse(value, formatter);
+            } catch (DateTimeParseException ignored) {
+            }
+        }
+        throw new DateTimeParseException("Unsupported trip timestamp", value, 0);
+    }
+
+    private static Motivo parseMotivo(String value) {
+        return switch (value.toLowerCase(Locale.ROOT)) {
+            case "educacion", "educación" -> Motivo.EDUCATION;
+            case "trabajo", "empleo" -> Motivo.EMPLOYMENT;
+            case "servicio" -> Motivo.SERVICE;
+            case "comercio" -> Motivo.COMMERCE;
+            case "cultural" -> Motivo.CULTURAL;
+            case "ocio" -> Motivo.LEISURE;
+            case "residencial" -> Motivo.RESIDENTIAL;
+            case "transurbano" -> Motivo.TRANSURBAN;
+            case "otro", "otros" -> Motivo.OTHER;
+            default -> Motivo.valueOf(value.toUpperCase(Locale.ROOT));
+        };
     }
 
     public void generarRecorridos() {

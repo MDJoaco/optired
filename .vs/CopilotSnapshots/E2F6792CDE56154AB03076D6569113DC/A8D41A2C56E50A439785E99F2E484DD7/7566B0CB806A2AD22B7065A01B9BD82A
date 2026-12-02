@@ -1,0 +1,62 @@
+﻿using OptiRed.Integration;
+using OptiRed.Models;
+using OptiRed.Windows;
+using System.Windows;
+
+namespace OptiRed
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        private readonly OrpProject _project;
+        private readonly GeneradorRutas _generatorRutas;
+        private readonly GeneradorDatos _generadorDatos;
+        private ConfigWindow _configWindow;
+
+        public MainWindow(string projectFilePath)
+        {
+            InitializeComponent();
+            _project = new OrpProject(projectFilePath);
+            _generatorRutas = new GeneradorRutas("Executables", "optired-rutas.jar");
+            _generadorDatos = new GeneradorDatos("Executables", "optired-datos");
+            Loaded += (_, _) => _generatorRutas.Start();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _generatorRutas.Stop();
+            base.OnClosed(e);
+        }
+
+        private void btnConfiguracion_Click(object sender, RoutedEventArgs e)
+        {
+            if (_configWindow != null && _configWindow.IsVisible)
+            {
+                _configWindow.Activate();
+                return;
+            }
+
+            _configWindow = new ConfigWindow(_project);
+            _configWindow.ShowDialog();
+        }
+
+        private void btnMapa_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void btnEstadisticas_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void btnGenerarDatos_Click(object sender, RoutedEventArgs e)
+        {
+            int entradasGen = txtDataGen.Text.Length > 0 ? int.Parse(txtDataGen.Text) : 0;
+        }
+
+        private void btnGenerarRutas_Click(object sender, RoutedEventArgs e)
+        {
+        }
+    }
+}

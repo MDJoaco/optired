@@ -25,7 +25,7 @@ namespace OptiRed
             if (dialog.ShowDialog() == true)
             {
                 string projectName = Path.GetFileName(dialog.FolderName);
-                string[] lines = { "PROJECT NAME", projectName, "ALGORITHM", "PASSENGERS" };
+                string[] lines = { "PROJECT NAME", projectName, "ALGORITHM", "normal" };
 
                 string projectFilePath = Path.Join(dialog.FolderName, "project.orp");
                 File.WriteAllLines(projectFilePath, lines);

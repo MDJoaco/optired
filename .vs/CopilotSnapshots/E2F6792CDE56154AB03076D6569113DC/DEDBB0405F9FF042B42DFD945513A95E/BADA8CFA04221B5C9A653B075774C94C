@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content
+      Include="../optired-routes/target/optired-rutas.jar"
+      Link="Executables/optired-rutas.jar"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest" />
+	<Folder Include="Entries\" />
+    <Resource Include="Assets\mogus.jpg" />
+	<Resource Include="Assets\Logo.png" />
+  </ItemGroup>
+
+  <Target Name="BuildRoutesExecutable" BeforeTargets="PrepareForBuild">
+    <Exec Command="mvn -f &quot;$(MSBuildProjectDirectory)/../optired-routes/pom.xml&quot; package" />
+  </Target>
+</Project>

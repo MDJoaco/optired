@@ -43,10 +43,7 @@ namespace OptiRed.Integration
             {
                 string jarPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _contenidos, _ejecutable);
                 if (!File.Exists(jarPath))
-                {
-                    MessageBox.Show($"Java executable not found: {jarPath}");
-                    return;
-                }
+                    throw new FileNotFoundException("Java executable not found.", jarPath);
 
                 ProcessStartInfo startInfo = new ProcessStartInfo
                 {
@@ -56,7 +53,7 @@ namespace OptiRed.Integration
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     RedirectStandardInput = true,
-                    StandardInputEncoding = Encoding.UTF8,
+                    StandardInputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
                     StandardOutputEncoding = Encoding.UTF8,
                     StandardErrorEncoding = Encoding.UTF8
                 };
@@ -67,10 +64,7 @@ namespace OptiRed.Integration
 
                 _javaProcess = Process.Start(startInfo);
                 if (_javaProcess == null)
-                {
-                    MessageBox.Show("Failed to start the Java process.");
-                    return;
-                }
+                    throw new InvalidOperationException("Failed to start the Java process.");
 
                 if (_stopRequested)
                 {
@@ -86,12 +80,12 @@ namespace OptiRed.Integration
                 _javaProcess.BeginOutputReadLine();
 
                 if (EstablecerFormatoMaquina() != 0)
-                    StopProcess();
+                    throw new InvalidOperationException("Java did not accept the startup command 'formato maquina'.");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to launch Java: {ex.Message}\nEnsure Java (JRE) is installed on this machine.");
                 StopProcess();
+                throw new InvalidOperationException("Failed to initialize the Java process. Ensure Java is installed and the bundled JAR is current.", ex);
             }
         }
 
@@ -241,12 +235,12 @@ namespace OptiRed.Integration
                     return 0;
                 }
 
-                MessageBox.Show(string.Join(Environment.NewLine, response));
+                Debug.WriteLine(string.Join(Environment.NewLine, response));
                 return 3;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
+                Debug.WriteLine($"Error communicating with Java process: {ex}");
                 return 2;
             }
         }
@@ -257,11 +251,21 @@ namespace OptiRed.Integration
 
             lock (_comandoLock)
             {
-                if (!_formatoMaquina && EstablecerFormatoMaquina() != 0)
-                    throw new InvalidOperationException("Unable to set Java output to machine format.");
+                if (EstablecerFormatoMaquina() != 0)
+                    throw new InvalidOperationException($"Unable to set Java output to machine format before listing {tipo}.");
 
                 return EjecutarComando($"listar {tipo}")
-                    .Select(parse)
+                    .Select(record =>
+                    {
+                        try
+                        {
+                            return parse(record);
+                        }
+                        catch (FormatException ex)
+                        {
+                            throw new FormatException($"Java returned an invalid machine-format record while listing {tipo}: {record}", ex);
+                        }
+                    })
                     .ToArray();
             }
         }
@@ -278,13 +282,31 @@ namespace OptiRed.Integration
 
                 List<string> output = [];
                 string? line;
-                while ((line = _javaProcess.StandardError.ReadLine()) != null)
+                while (true)
                 {
+                    try
+                    {
+                        line = _javaProcess.StandardError.ReadLineAsync()
+                            .WaitAsync(TimeSpan.FromMinutes(2))
+                            .GetAwaiter()
+                            .GetResult();
+                    }
+                    catch (TimeoutException)
+                    {
+                        if (!_javaProcess.HasExited)
+                            _javaProcess.Kill();
+                        throw new TimeoutException($"Java did not complete '{comando}' within two minutes.");
+                    }
+
+                    if (line == null)
+                        break;
+
                     string message = QuitarPrefijoLogger(line);
                     if (message.StartsWith("Consola iniciada.", StringComparison.Ordinal))
                         continue;
 
-                    if (message.StartsWith("Tiempo de ejecución:", StringComparison.Ordinal))
+                    if (message == "__OPTired_COMMAND_COMPLETE__" ||
+                        message.StartsWith("Tiempo de ejecuci", StringComparison.Ordinal))
                         return output;
 
                     output.Add(message);

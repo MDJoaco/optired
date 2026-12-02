@@ -28,6 +28,7 @@ namespace OptiRed.Models
         }
 
         public string FilePath { get; }
+        public string ParentDirectory => Path.GetDirectoryName(FilePath) ?? string.Empty;
 
         public IReadOnlyDictionary<string, string> Properties
         {
@@ -43,6 +44,14 @@ namespace OptiRed.Models
             ArgumentException.ThrowIfNullOrWhiteSpace(property);
             lock (_sync)
                 return _properties.TryGetValue(property, out string? value) ? value : null;
+        }
+
+        public string? GetPathValue(string property)
+        {
+            string? value = GetValue(property);
+            if (value is null)
+                return null;
+            return Path.Combine(ParentDirectory, value);
         }
 
         public void AddProperty(string property, string value)
@@ -91,10 +100,23 @@ namespace OptiRed.Models
         public void SetProperty(string property, string value)
         {
             ValidateProperty(property, value);
-            lock ( _sync) 
-            { 
+            lock (_sync)
+            {
+                bool hadPreviousValue = _properties.TryGetValue(property, out string? previousValue);
                 _properties[property] = value;
-                Save();
+                try
+                {
+                    Save();
+                }
+                catch
+                {
+                    if (hadPreviousValue)
+                        _properties[property] = previousValue!;
+                    else
+                        _properties.Remove(property);
+
+                    throw;
+                }
             }
         }
 

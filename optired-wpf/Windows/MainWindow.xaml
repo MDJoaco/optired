@@ -6,8 +6,13 @@
         xmlns:local="clr-namespace:OptiRed"
         xmlns:integration="clr-namespace:OptiRed.Integration"
         mc:Ignorable="d"
-        Title="OptiRed v1.0" MinHeight="450" MinWidth="800">
-    <Grid RowDefinitions="Auto,*,Auto">
+        Title="OptiRed v1.0" MinHeight="450" MinWidth="800" Loaded="Window_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <Menu Background="#FF9E9E9E" Grid.Row="0">
             <MenuItem Header="_Archivo">
                 <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"></MenuItem>
