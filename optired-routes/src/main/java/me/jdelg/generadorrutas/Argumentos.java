@@ -28,40 +28,32 @@ public class Argumentos {
     }
 
     public String string() {
-        StringBuilder builder = new StringBuilder();
-        int i = 0;
-
         String actual = siguiente();
 
         if (actual == null || actual.isEmpty())
             return "";
 
-        if (COMILLAS.contains(actual.charAt(0)))
-            builder.append(actual.substring(1));
-        else
+        char comilla = actual.charAt(0);
+        if (!COMILLAS.contains(comilla))
             return actual;
 
-        while (i < 1000) { // Máximo en caso de loop infinito
+        int ultimoIndice = actual.length() - 1;
+        if (ultimoIndice > 0 && actual.charAt(ultimoIndice) == comilla)
+            return actual.substring(1, ultimoIndice);
+
+        StringBuilder builder = new StringBuilder(actual.substring(1));
+        while (existe()) {
             actual = siguiente();
-
-            if (actual.isEmpty()) {
-                i++;
+            if (actual.isEmpty())
                 continue;
-            }
 
-            int ultimoIndice = actual.length() - 1;
-            char ultimo = actual.charAt(ultimoIndice);
-
+            ultimoIndice = actual.length() - 1;
             builder.append(" ");
 
-            if (COMILLAS.contains(ultimo))
-                return builder
-                        .append(actual, 0, ultimoIndice)
-                        .toString();
-            else
-                builder.append(actual);
+            if (actual.charAt(ultimoIndice) == comilla)
+                return builder.append(actual, 0, ultimoIndice).toString();
 
-            i++;
+            builder.append(actual);
         }
 
         return builder.toString();

@@ -1,39 +1,18 @@
 ﻿using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
+using OptiRed.Models;
 
 namespace OptiRed.Integration
 {
     internal class GeneradorRutas
     {
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern bool AttachConsole(int dwProcessId);
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        static extern bool FreeConsole();
-
-        [DllImport("kernel32.dll")]
-        static extern IntPtr GetConsoleWindow();
-
-        [DllImport("user32.dll")]
-        static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-        [DllImport("user32.dll")]
-        static extern IntPtr GetSystemMenu(IntPtr hWnd, bool bRevert);
-
-        [DllImport("user32.dll")]
-        static extern bool DeleteMenu(IntPtr hMenu, uint uPosition, uint uFlags);
-
-        const uint SC_CLOSE = 0xF060;
-        const uint MF_BYCOMMAND = 0x00000000;
-
-        const int SW_HIDE = 0;
-        const int SW_SHOW = 5;
-
-        private string _contenidos;
-        private string _ejecutable;
+        private readonly object _comandoLock = new();
+        private readonly string _contenidos;
+        private readonly string _ejecutable;
         private Process? _javaProcess;
+        private bool _formatoMaquina;
 
         public GeneradorRutas(string contenidos, string ejecutable)
         {
@@ -43,78 +22,113 @@ namespace OptiRed.Integration
 
         public void Start()
         {
+            if (Running())
+                return;
+
+            _javaProcess?.Dispose();
+            _javaProcess = null;
+
             try
             {
                 string jarPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _contenidos, _ejecutable);
+                if (!File.Exists(jarPath))
+                {
+                    MessageBox.Show($"Java executable not found: {jarPath}");
+                    return;
+                }
+
                 ProcessStartInfo startInfo = new ProcessStartInfo
                 {
                     FileName = "java",
-                    Arguments = $"-jar \"{jarPath}\"",
-                    UseShellExecute = true,
+                    UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
-                    WindowStyle = ProcessWindowStyle.Hidden
+                    RedirectStandardInput = true,
+                    StandardInputEncoding = Encoding.UTF8,
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8
                 };
+                startInfo.ArgumentList.Add("-Duser.language=en");
+                startInfo.ArgumentList.Add("-Duser.country=US");
+                startInfo.ArgumentList.Add("-jar");
+                startInfo.ArgumentList.Add(jarPath);
 
                 _javaProcess = Process.Start(startInfo);
+                if (_javaProcess == null)
+                {
+                    MessageBox.Show("Failed to start the Java process.");
+                    return;
+                }
+
+                _javaProcess.OutputDataReceived += (_, e) =>
+                {
+                    if (e.Data != null)
+                        Debug.WriteLine(e.Data);
+                };
+                _javaProcess.BeginOutputReadLine();
+
+                if (EstablecerFormatoMaquina() != 0)
+                    Stop();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to launch Java: {ex.Message}\nEnsure Java (JRE) is installed on this machine.");
+                Stop();
             }
         }
 
         public bool Running()
         {
-            return _javaProcess != null && !_javaProcess.HasExited;
+            lock (_comandoLock)
+                return _javaProcess != null && !_javaProcess.HasExited;
+        }
+
+        public string Ayuda(string? comando = null)
+        {
+            if (string.IsNullOrWhiteSpace(comando))
+                return string.Join(Environment.NewLine, EjecutarComando("ayuda"));
+
+            if (comando.Any(char.IsWhiteSpace))
+                throw new ArgumentException("Command names cannot contain whitespace.", nameof(comando));
+
+            return string.Join(Environment.NewLine, EjecutarComando($"ayuda {comando}"));
         }
 
         public int CargarMapa(string camino)
         {
-            if (!Running())
-            {
-                return 1;
-            }
-
-            try
-            {
-                _javaProcess.StandardInput.WriteLine("cargar mapa " + camino);
-                _javaProcess.StandardInput.Flush();
-                string output = _javaProcess.StandardOutput.ReadLine();
-
-                if (output == "Datos cargados correctamente!")
-                    return 0;
-
-                MessageBox.Show($"Error loading map: {output}");
-
-                return 3;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
-                return 2;
-            }
+            return Cargar("mapa", camino, "map");
         }
 
         public int CargarViajes(string camino)
         {
+            return Cargar("viajes", camino, "trips");
+        }
+
+        public int EstablecerFormato(bool maquina)
+        {
+            return EstablecerFormatoCore(maquina ? "maquina" : "humano");
+        }
+
+        public int GenerarRutas(string prioridad)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(prioridad);
+            if (prioridad.Any(char.IsWhiteSpace))
+                throw new ArgumentException("Priority must be a single command argument.", nameof(prioridad));
+
             if (!Running())
             {
+                MessageBox.Show("The Java process is not running.");
                 return 1;
             }
 
             try
             {
-                _javaProcess.StandardInput.WriteLine("cargar viajes " + camino);
-                _javaProcess.StandardInput.Flush();
-                string output = _javaProcess.StandardOutput.ReadLine();
-
-                if (output == "Datos cargados correctamente!")
+                IReadOnlyList<string> response = EjecutarComando($"generar {prioridad}");
+                if (response.Contains("Rutas generadas correctamente!"))
                     return 0;
 
-                MessageBox.Show($"Error loading map: {output}");
-
+                MessageBox.Show(string.Join(Environment.NewLine, response));
                 return 3;
             }
             catch (Exception ex)
@@ -124,54 +138,148 @@ namespace OptiRed.Integration
             }
         }
 
-        public int ShowConsole()
+        public IReadOnlyList<CalleModel> ListarCalles() =>
+            Listar("calles", CalleModel.ParseMachineRecord);
+
+        public IReadOnlyList<PasajeroModel> ListarPasajeros() =>
+            Listar("pasajeros", PasajeroModel.ParseMachineRecord);
+
+        public IReadOnlyList<ViajeModel> ListarViajes() =>
+            Listar("viajes", ViajeModel.ParseMachineRecord);
+
+        public IReadOnlyList<RecorridoModel> ListarRecorridos() =>
+            Listar("recorridos", RecorridoModel.ParseMachineRecord);
+
+        private int Cargar(string tipo, string camino, string nombreTipo)
         {
             if (!Running())
-                return 1;
-
-            if (!AttachConsole(_javaProcess.Id))
             {
-                MessageBox.Show("Failed to attach to console.");
+                MessageBox.Show("The Java process is not running.");
+                return 1;
+            }
+
+            try
+            {
+                IReadOnlyList<string> response = EjecutarComando($"cargar {tipo} \"{camino}\"");
+                if (response.Contains("Datos cargados correctamente!"))
+                    return 0;
+
+                MessageBox.Show($"Error loading {nombreTipo}:{Environment.NewLine}{string.Join(Environment.NewLine, response)}");
+                return 3;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
                 return 2;
             }
-
-            var writer = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true };
-            Console.SetOut(writer);
-            Console.SetError(writer);
-
-            IntPtr consoleHandle = GetConsoleWindow();
-            ShowWindow(consoleHandle, SW_SHOW);
-
-            IntPtr systemMenu = GetSystemMenu(consoleHandle, false);
-            DeleteMenu(systemMenu, SC_CLOSE, MF_BYCOMMAND);
-
-            return 0;
         }
 
-        public int HideConsole()
+        private int EstablecerFormatoMaquina() => EstablecerFormatoCore("maquina");
+
+        private int EstablecerFormatoCore(string formato)
         {
             if (!Running())
-                return 1;
-
-            IntPtr consoleHandle = GetConsoleWindow();
-
-            if (consoleHandle != IntPtr.Zero)
             {
-                ShowWindow(consoleHandle, SW_HIDE);
+                MessageBox.Show("The Java process is not running.");
+                return 1;
             }
 
-            FreeConsole();
+            try
+            {
+                IReadOnlyList<string> response = EjecutarComando($"formato {formato}");
+                if (response.Contains($"Formato de salida establecido a: {formato}"))
+                {
+                    lock (_comandoLock)
+                        _formatoMaquina = formato == "maquina";
+                    return 0;
+                }
 
-            return 0;
+                MessageBox.Show(string.Join(Environment.NewLine, response));
+                return 3;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error communicating with Java process: {ex.Message}");
+                return 2;
+            }
+        }
+
+        private IReadOnlyList<T> Listar<T>(string tipo, Func<string, T> parse)
+        {
+            lock (_comandoLock)
+            {
+                if (!_formatoMaquina && EstablecerFormatoMaquina() != 0)
+                    throw new InvalidOperationException("Unable to set Java output to machine format.");
+
+                return EjecutarComando($"listar {tipo}")
+                    .Select(parse)
+                    .ToArray();
+            }
+        }
+
+        private IReadOnlyList<string> EjecutarComando(string comando)
+        {
+            lock (_comandoLock)
+            {
+                if (_javaProcess == null || _javaProcess.HasExited)
+                    throw new InvalidOperationException("The Java process is not running.");
+
+                _javaProcess.StandardInput.WriteLine(comando);
+                _javaProcess.StandardInput.Flush();
+
+                List<string> output = [];
+                string? line;
+                while ((line = _javaProcess.StandardError.ReadLine()) != null)
+                {
+                    string message = QuitarPrefijoLogger(line);
+                    if (message.StartsWith("Consola iniciada.", StringComparison.Ordinal))
+                        continue;
+
+                    if (message.StartsWith("Tiempo de ejecución:", StringComparison.Ordinal))
+                        return output;
+
+                    output.Add(message);
+                }
+
+                throw new IOException($"Java process ended before completing '{comando}'.{Environment.NewLine}{string.Join(Environment.NewLine, output)}");
+            }
+        }
+
+        private static string QuitarPrefijoLogger(string line)
+        {
+            int endOfPrefix = line.IndexOf("] ", StringComparison.Ordinal);
+            return endOfPrefix < 0 ? line : line[(endOfPrefix + 2)..];
         }
 
         public void Stop()
         {
-            if (Running())
+            lock (_comandoLock)
             {
-                _javaProcess.StandardInput.WriteLine("salir");
-                _javaProcess.StandardInput.Flush();
-                _javaProcess.WaitForExit();
+                if (_javaProcess == null)
+                    return;
+
+                try
+                {
+                    if (Running())
+                    {
+                        _javaProcess.StandardInput.WriteLine("salir");
+                        _javaProcess.StandardInput.Flush();
+                        if (!_javaProcess.WaitForExit(5000))
+                        {
+                            _javaProcess.Kill();
+                            _javaProcess.WaitForExit();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Error stopping Java process: {ex}");
+                }
+                finally
+                {
+                    _javaProcess.Dispose();
+                    _javaProcess = null;
+                }
             }
         }
     }

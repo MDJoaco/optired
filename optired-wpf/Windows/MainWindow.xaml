@@ -15,15 +15,6 @@
                 <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"></MenuItem>
             </MenuItem>
             <MenuItem Header="Editar"></MenuItem>
-            <MenuItem Header="Vista">
-                <MenuItem
-                    x:Name="Menu_ShowConsole"
-                    Header="Mostrar consola"
-                    IsCheckable="True"
-                    IsChecked="False"
-                    StaysOpenOnClick="True"
-                    Click="Menu_ShowConsole_Toggle"></MenuItem>
-            </MenuItem>
             <MenuItem Header="Ayuda">
                 <MenuItem Header="Aqui habria docmunetación si hubiera"></MenuItem>
             </MenuItem>
