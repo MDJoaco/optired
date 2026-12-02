@@ -22,12 +22,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 public class Ciudad {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd");
+    private static final double UMBRAL_SIMILITUD_RECORRIDOS = 0.3;
     private final ArrayList<Calle> calles = new ArrayList<>();
     private final ArrayList<Pasajero> pasajeros = new ArrayList<>();
     private final ArrayList<Recorrido> recorridos = new ArrayList<>();
@@ -240,14 +243,17 @@ public class Ciudad {
         for (Pasajero pasajero : pasajeros) {
             for (Viaje viaje : pasajero.viajes()) {
                 Proyeccion destino = puntoMasCercano(viaje.fin(), segmentos);
-                GrupoRecorrido grupo = grupoPara(destino, grupos);
                 Proyeccion inicio = puntoMasCercano(viaje.inicio(), segmentos);
                 List<Segmento> camino = caminoMasCorto(inicio, destino, segmentos, adyacencias);
 
-                if (camino != null) {
-                    for (Segmento segmento : camino)
-                        grupo.recorrido.registrarSegmento(segmento);
-                }
+                if (camino == null)
+                    continue;
+
+                GrupoRecorrido grupo = grupoPara(destino, camino, grupos);
+                for (Segmento segmento : camino)
+                    grupo.recorrido.registrarSegmento(segmento);
+                grupo.recorrido.registrarParadero(inicio.punto);
+                grupo.recorrido.registrarParadero(destino.punto);
             }
         }
 
@@ -257,18 +263,39 @@ public class Ciudad {
         }
     }
 
-    private GrupoRecorrido grupoPara(Proyeccion destino, ArrayList<GrupoRecorrido> grupos) {
+    private GrupoRecorrido grupoPara(
+            Proyeccion destino,
+            List<Segmento> camino,
+            ArrayList<GrupoRecorrido> grupos
+    ) {
+        Set<Segmento> segmentosCamino = new HashSet<>(camino);
+        GrupoRecorrido mejorGrupo = null;
+        double mejorSimilitud = UMBRAL_SIMILITUD_RECORRIDOS;
+
         for (GrupoRecorrido grupo : grupos) {
-            if (grupo.destino.punto.equals(destino.punto))
-                return grupo;
+            Set<Segmento> segmentosGrupo = new HashSet<>(grupo.recorrido.segmentos());
+            int compartidos = 0;
+            for (Segmento segmento : segmentosCamino) {
+                if (segmentosGrupo.contains(segmento))
+                    compartidos++;
+            }
+
+            int total = segmentosCamino.size() + segmentosGrupo.size() - compartidos;
+            double similitud = total == 0 ? 0 : (double) compartidos / total;
+            if (similitud > mejorSimilitud) {
+                mejorSimilitud = similitud;
+                mejorGrupo = grupo;
+            }
         }
+
+        if (mejorGrupo != null)
+            return mejorGrupo;
 
         String nombre = "Recorrido %d".formatted(grupos.size() + 1);
         String destinoTexto = destino.punto.toPrintableString(Printable.Format.HUMAN_READABLE);
         Recorrido recorrido = new Recorrido(nombre, destinoTexto);
-        recorrido.registrarParadero(destino.punto);
 
-        GrupoRecorrido grupo = new GrupoRecorrido(destino, recorrido);
+        GrupoRecorrido grupo = new GrupoRecorrido(recorrido);
         grupos.add(grupo);
         return grupo;
     }
@@ -461,7 +488,7 @@ public class Ciudad {
 
     private record Proyeccion(Segmento segmento, Punto punto, double t, double distancia) {}
 
-    private record GrupoRecorrido(Proyeccion destino, Recorrido recorrido) {}
+    private record GrupoRecorrido(Recorrido recorrido) {}
 
     private record NodoDistancia(Interseccion interseccion, double distancia) {}
 
