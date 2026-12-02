@@ -157,7 +157,7 @@ namespace OptiRed
                     Path.Combine(executableDirectory, "surnames.txt"),
                     0,
                     1000,
-                    3,
+                    1,
                     now,
                     now.AddDays(1));
 

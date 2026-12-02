@@ -290,9 +290,6 @@ public class Ciudad {
         double mejorSimilitud = umbralSimilitud;
 
         for (GrupoRecorrido grupo : grupos) {
-            if (grupo.segmentoDestino != destino.segmento)
-                continue;
-
             Set<Segmento> segmentosGrupo = new HashSet<>(grupo.recorrido.segmentos());
             int compartidos = 0;
             for (Segmento segmento : segmentosCamino) {
@@ -315,7 +312,7 @@ public class Ciudad {
         String destinoTexto = destino.punto.toPrintableString(Printable.Format.HUMAN_READABLE);
         Recorrido recorrido = new Recorrido(nombre, destinoTexto);
 
-        GrupoRecorrido grupo = new GrupoRecorrido(recorrido, destino.segmento);
+        GrupoRecorrido grupo = new GrupoRecorrido(recorrido);
         grupos.add(grupo);
         return grupo;
     }
@@ -508,7 +505,7 @@ public class Ciudad {
 
     private record Proyeccion(Segmento segmento, Punto punto, double t, double distancia) {}
 
-    private record GrupoRecorrido(Recorrido recorrido, Segmento segmentoDestino) {}
+    private record GrupoRecorrido(Recorrido recorrido) {}
 
     private record NodoDistancia(Interseccion interseccion, double distancia) {}
 
