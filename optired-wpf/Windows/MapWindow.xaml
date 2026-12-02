@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed.Windows"
         mc:Ignorable="d"
-        Title="MapWindow" Height="450" Width="800" Background="#FF222222">
+        Title="OptiRed v1.0" Height="450" Width="800" Background="#FF222222">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="400*"/>

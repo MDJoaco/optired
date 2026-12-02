@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed"
         mc:Ignorable="d"
-        Title="WelcomeWindow" Height="450" Width="800" Background="#FFC3C3C3">
+        Title="OptiRed v1.0" Height="450" Width="800" Background="#FFC3C3C3">
     <Grid HorizontalAlignment="Center" Width="800">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="413*"/>
