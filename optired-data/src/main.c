@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
             trip.final.x = ranged_random(range_initial, range_final, range_precision);
             trip.final.y = ranged_random(range_initial, range_final, range_precision);
 
-            long time = ranged_random(time_initial, time_final, 0);
+            time_t time = (time_t)ranged_random(time_initial, time_final, 0);
             strftime(trip.timestamp, TRIP_TIME_LEN, "%H:%M:%S %Y-%m-%d", localtime(&time));
 
             trip.motive = (int) ranged_random(0, MOTIVE_COUNT - 1, 0);
