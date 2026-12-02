@@ -126,9 +126,9 @@ namespace OptiRed
             string totalRecorridos = $"{recorridos.Count()} recorridos";
             string totalViajes = $"{viajes.Count()} viajes";
             //string totalDistancia = $"{_generatorRutas.ListarCalles().}";
-            string pasajerosRecorrido = $"{pasajeros.Count() / recorridos.Count()}";
+            string viajesRecorrido = $"{viajes.Count() / recorridos.Count()}";
 
-            new StatsWindow(totalCalles, totalPasajeros, totalRecorridos, totalViajes, pasajerosRecorrido).ShowDialog();
+            new StatsWindow(totalCalles, totalPasajeros, totalRecorridos, totalViajes, viajesRecorrido).ShowDialog();
 
             
             //new StatsWindow()

@@ -61,10 +61,10 @@
             VerticalAlignment="Center"
             HorizontalAlignment="Center"
             Margin="3">
-            <Label Content="Pasajeros por recorrido"
+            <Label Content="Viajes por recorrido"
                    Width="140"
                    Foreground="White"/>
-            <Label x:Name="lblPasajerosRecorrido"
+            <Label x:Name="lblViajesRecorrido"
                    Content="###"
                    Width="120"
                    Foreground="White"/>
