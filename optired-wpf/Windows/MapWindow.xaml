@@ -8,26 +8,33 @@
         mc:Ignorable="d"
         Title="OptiRed v1.0" MinHeight="450" MinWidth="800" Background="#FF222222">
     <Grid>
-        <Canvas
-            x:Name="canvasMap"
-            VerticalAlignment="Center"
-            HorizontalAlignment="Center"
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Auto"
+            VerticalScrollBarVisibility="Auto"
             >
-            <integration:SegmentosPathElement
-                        x:Name="callesMapa"
-                        Width="{Binding ActualWidth, ElementName=canvasMap}"
-                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
-                        Stroke="DodgerBlue"
-                        StrokeThickness="2.5" />
+            
+            <Canvas
+                x:Name="canvasMap"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Width="1000"
+                Height="1000"
+                >
+                <integration:SegmentosPathElement
+                            x:Name="callesMapa"
+                            Width="{Binding ActualWidth, ElementName=canvasMap}"
+                            Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                            Stroke="DodgerBlue"
+                            StrokeThickness="2.5" />
 
-            <integration:SegmentosPathElement
-                        x:Name="recorridosMapa"
-                        Width="{Binding ActualWidth, ElementName=canvasMap}"
-                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
-                        Stroke="Red"
-                        StrokeThickness="2.5" />
-        </Canvas>
-
+                <integration:SegmentosPathElement
+                            x:Name="recorridosMapa"
+                            Width="{Binding ActualWidth, ElementName=canvasMap}"
+                            Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                            Stroke="Red"
+                            StrokeThickness="2.5" />
+            </Canvas>
+        </ScrollViewer>
         <Button 
             x:Name="btnVolver"
             Content="Volver"

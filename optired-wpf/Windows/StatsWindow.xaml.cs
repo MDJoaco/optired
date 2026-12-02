@@ -17,9 +17,17 @@ namespace OptiRed.Windows
     /// </summary>
     public partial class StatsWindow : Window
     {
-        public StatsWindow()
+        public StatsWindow(string totalCalles, string totalPasajeros, string totalRecorridos, string totalViajes, string pasajerosRecorrido )
         {
+            
             InitializeComponent();
+
+            lblTotalCalles.Content = totalCalles;
+            lblTotalPasajeros.Content = totalPasajeros;
+            lblTotalRecorridos.Content = totalRecorridos;
+            lblTotalViajes.Content = totalViajes;
+            lblPasajerosRecorrido.Content = totalViajes;
+
         }
     }
 }

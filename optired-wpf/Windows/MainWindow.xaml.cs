@@ -111,6 +111,27 @@ namespace OptiRed
 
         private void btnEstadisticas_Click(object sender, RoutedEventArgs e)
         {
+            if (!LoadORPData())
+            {
+                return;
+            }
+
+            var calles = _generatorRutas.ListarCalles();
+            var pasajeros = _generatorRutas.ListarPasajeros();
+            var recorridos = _generatorRutas.ListarRecorridos();
+            var viajes = _generatorRutas.ListarViajes();
+
+            string totalCalles = $"{calles.Count()} calles";
+            string totalPasajeros = $"{pasajeros.Count()} pasajeros";
+            string totalRecorridos = $"{recorridos.Count()} recorridos";
+            string totalViajes = $"{viajes.Count()} viajes";
+            //string totalDistancia = $"{_generatorRutas.ListarCalles().}";
+            string pasajerosRecorrido = $"{pasajeros.Count() / recorridos.Count()}";
+
+            new StatsWindow(totalCalles, totalPasajeros, totalRecorridos, totalViajes, pasajerosRecorrido).ShowDialog();
+
+            
+            //new StatsWindow()
         }
 
         private async void btnGenerarDatos_Click(object sender, RoutedEventArgs e)
