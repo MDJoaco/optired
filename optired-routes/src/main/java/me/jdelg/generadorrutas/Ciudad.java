@@ -267,7 +267,8 @@ public class Ciudad {
 
                 GrupoRecorrido grupo = grupoPara(destino, camino, grupos, umbralSimilitud);
                 for (Segmento segmento : camino)
-                    grupo.recorrido.registrarSegmento(segmento);
+                    if (grupo.segmentos.add(segmento))
+                        grupo.recorrido.registrarSegmento(segmento);
                 grupo.recorrido.registrarParadero(inicio.punto);
                 grupo.recorrido.registrarParadero(destino.punto);
             }
@@ -290,15 +291,15 @@ public class Ciudad {
         double mejorSimilitud = umbralSimilitud;
 
         for (GrupoRecorrido grupo : grupos) {
-            Set<Segmento> segmentosGrupo = new HashSet<>(grupo.recorrido.segmentos());
             int compartidos = 0;
             for (Segmento segmento : segmentosCamino) {
-                if (segmentosGrupo.contains(segmento))
+                if (grupo.segmentos.contains(segmento))
                     compartidos++;
             }
 
-            int total = segmentosCamino.size() + segmentosGrupo.size() - compartidos;
-            double similitud = total == 0 ? 0 : (double) compartidos / total;
+            double similitud = segmentosCamino.isEmpty()
+                    ? 0
+                    : (double) compartidos / segmentosCamino.size();
             if (similitud > mejorSimilitud) {
                 mejorSimilitud = similitud;
                 mejorGrupo = grupo;
@@ -312,7 +313,7 @@ public class Ciudad {
         String destinoTexto = destino.punto.toPrintableString(Printable.Format.HUMAN_READABLE);
         Recorrido recorrido = new Recorrido(nombre, destinoTexto);
 
-        GrupoRecorrido grupo = new GrupoRecorrido(recorrido);
+        GrupoRecorrido grupo = new GrupoRecorrido(recorrido, new HashSet<>());
         grupos.add(grupo);
         return grupo;
     }
@@ -505,7 +506,7 @@ public class Ciudad {
 
     private record Proyeccion(Segmento segmento, Punto punto, double t, double distancia) {}
 
-    private record GrupoRecorrido(Recorrido recorrido) {}
+    private record GrupoRecorrido(Recorrido recorrido, Set<Segmento> segmentos) {}
 
     private record NodoDistancia(Interseccion interseccion, double distancia) {}
 
