@@ -7,21 +7,7 @@
         mc:Ignorable="d"
         Title="OptiRed v1.0" Height="450" Width="800" Background="#FF202020">
     <Grid>
-        <Canvas Background="#FF242424" Margin="0,0,0,450">
-
-            <Image
-            x:Name="imgMap"
-            Source="/Assets/mogus.jpg"
-            RenderTransformOrigin="0.5,0.5" Height="307" Canvas.Left="479" Canvas.Top="69" Width="305">
-                <Image.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform/>
-                        <RotateTransform Angle="-0.01"/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Image.RenderTransform>
-            </Image>
+        <Canvas Background="#FF242424">
 
             <Border Background="#FF2D2D2D" 
         BorderBrush="#FF3F3F3F" 
@@ -94,21 +80,6 @@
             </Border>
 
             <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Center" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Top"/>
-
-            <Menu Background="#FF9E9E9E" Canvas.Left="0" Canvas.Top="0" Width="800" Height="22">
-                <MenuItem Header="_Archivo">
-                    <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"/>
-                    <MenuItem Header="_Abrir Proyecto" InputGestureText="Ctrl+O"/>
-                    <MenuItem Header="Guardar Como" InputGestureText="Ctrl+Shift+S"/>
-                    <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"/>
-                </MenuItem>
-                <MenuItem Header="Editar"/>
-                <MenuItem Header="Vista"/>
-                <MenuItem Header="Ayuda">
-                    <MenuItem Header="Aqui habria docmunetación si hubiera"/>
-                </MenuItem>
-
-            </Menu>
         </Canvas>
     </Grid>
 </Window>

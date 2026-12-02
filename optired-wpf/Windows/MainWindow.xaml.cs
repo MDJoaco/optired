@@ -187,14 +187,14 @@ namespace OptiRed
                 List<SegmentoModel> segmentosRutas = [];
                 var rutas = _generatorRutas.ListarRecorridos();
 
-                MessageBox.Show(this, $"Se han generado {rutas.Count} rutas.");
-
                 foreach (var ruta in rutas)
                 {
                     segmentosRutas.AddRange(ruta.Segmentos);
                 }
 
                 recorridosMapa.Segmentos = segmentosRutas;
+
+                lblRecorridosShow.Content = $"{rutas.Count} recorridos generados.";
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or FormatException or ArgumentException or TimeoutException)
             {
