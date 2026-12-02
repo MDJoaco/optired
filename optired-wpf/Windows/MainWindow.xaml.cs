@@ -15,7 +15,7 @@ namespace OptiRed
         private readonly OrpProject _project;
         private readonly GeneradorRutas _generatorRutas;
         private readonly GeneradorDatos _generadorDatos;
-        private ConfigWindow _configWindow;
+        private ConfigWindow? _configWindow;
 
         public MainWindow(string projectFilePath)
         {
@@ -88,10 +88,32 @@ namespace OptiRed
             {
                 btnGenerarDatos.IsEnabled = true;
             }
+            
+            lblPasajeros.Content = $"{quantity} pasajeros";
+
+            _project.SetProperty("TRIPS", "trips.csv");
         }
 
         private void btnGenerarRutas_Click(object sender, RoutedEventArgs e)
         {
+            _generatorRutas.CargarViajes(_project.GetValue("TRIPS"));
+            _generatorRutas.CargarMapa(_project.GetValue("MAP"));
+            _generatorRutas.GenerarRutas(_project.GetValue("ALGORITHM"));
+            callesMapa.Segmentos = new List<SegmentoModel>();
+            recorridosMapa.Segmentos = new List<SegmentoModel>();
+            var recorridos = _generatorRutas.ListarRecorridos();
+            var calles = _generatorRutas.ListarCalles();
+            
+            foreach ( var calle in calles )
+            {
+                callesMapa.Segmentos.Concat(calle.Segmentos);
+            }
+
+            foreach (var recorrido in recorridos)
+            {
+                recorridosMapa.Segmentos.Concat(recorrido.Segmentos);
+            }
         }
+
     }
 }

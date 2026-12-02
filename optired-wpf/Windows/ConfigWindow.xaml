@@ -25,16 +25,16 @@
             <Button
                 x:Name="btnLoadMapCSV"
                 Content="Cargar mapa CSV"
-                Margin="2"/>
+                Margin="2" Click="btnLoadMapCSV_Click"/>
             <Button
                 x:Name="btnLoadMapIMG"
                 Content="Cargar imagen mapa "
-                Margin="2"/>
+                Margin="2" Click="btnLoadMapIMG_Click"/>
 
             <Button
                 x:Name="btnLoadTripsCSV"
                 Content="Cargar viajes CSV"
-                Margin="2,15,2,2"/>
+                Margin="2,15,2,2" Click="btnLoadTripsCSV_Click"/>
 
             <Label x:Name="lblVariables" Content="Variables y filtros" Foreground="White" HorizontalAlignment="Center" Margin="0,8,0,5"></Label>
 
@@ -57,15 +57,15 @@
                     <ComboBoxItem
                     x:Name="optAlgoPasajeros"
                     Content="Priorizar Pasajeros"
-                    Tag="PASSENGERS"/>
+                    Tag="menos-rutas"/>
                     <ComboBoxItem
                     x:Name="optAlgoDistancia"
                     Content="Priorizar Distancia"
-                    Tag="DISTANCE"/>
+                    Tag="normal"/>
                     <ComboBoxItem
                     x:Name="optAlgoTiempo"
                     Content="Priorizar Tiempo"
-                    Tag="TIME"/>
+                    Tag="comodidad"/>
                 </ComboBox>
             </DockPanel>
             <DockPanel

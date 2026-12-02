@@ -1,7 +1,8 @@
-﻿using System.IO;
+﻿using Microsoft.Win32;
+using OptiRed.Models;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using OptiRed.Models;
 
 namespace OptiRed.Windows
 {
@@ -43,6 +44,7 @@ namespace OptiRed.Windows
             BindSetting(cbZonasSalud, "HEALTH_ZONES");
             BindSetting(cbZonasEstudiantes, "STUDENT_ZONES");
             btnVolver.Click += (_, _) => Close();
+
         }
 
         private void LoadSetting(ComboBox comboBox, string property)
@@ -92,6 +94,51 @@ namespace OptiRed.Windows
         private void btnVolver_Click(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void btnLoadMapCSV_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Title = "Select the map data file",
+                Filter = "CSV files (*.csv)|*.csv",
+                InitialDirectory = Environment.GetFolderPath(folder: Environment.SpecialFolder.MyDocuments)
+            };
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                _project.SetProperty("MAP", openFileDialog.FileName);
+            }
+        }
+
+        private void btnLoadMapIMG_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Title = "Select the map image file",
+                Filter = "Image files|*.png,*.jpg",
+                InitialDirectory = Environment.GetFolderPath(folder: Environment.SpecialFolder.MyDocuments)
+            };
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                _project.SetProperty("IMG", openFileDialog.FileName);
+            }
+        }
+
+        private void btnLoadTripsCSV_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Title = "Select the trip data file",
+                Filter = "CSV files (*.csv)|*.csv",
+                InitialDirectory = Environment.GetFolderPath(folder: Environment.SpecialFolder.MyDocuments)
+            };
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                _project.SetProperty("TRIPS", openFileDialog.FileName);
+            }
         }
     }
 }

@@ -83,6 +83,21 @@ namespace OptiRed.Models
             }
         }
 
+        public bool ContainsProperty(string property)
+        {
+            return _properties.ContainsKey(property);
+        }
+
+        public void SetProperty(string property, string value)
+        {
+            ValidateProperty(property, value);
+            lock ( _sync) 
+            { 
+                _properties[property] = value;
+                Save();
+            }
+        }
+
         private void Save()
         {
             List<string> lines = new(_properties.Count * 2);

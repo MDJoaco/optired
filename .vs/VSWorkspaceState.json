@@ -1,8 +1,9 @@
 {
   "ExpandedNodes": [
     "",
-    "\\optired-wpf"
+    "\\optired-wpf",
+    "\\optired-wpf\\Windows"
   ],
-  "SelectedNode": "\\optired-wpf\\OptiRed.slnx",
+  "SelectedNode": "\\optired-wpf\\Windows\\MainWindow.xaml",
   "PreviewInSolutionExplorer": false
 }

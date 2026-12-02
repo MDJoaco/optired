@@ -181,8 +181,7 @@ namespace OptiRed.Integration
             }
         }
 
-        public int GenerarRutas(bool priorizarMenosRutas) =>
-            GenerarRutas(priorizarMenosRutas ? "menos-rutas" : "comodidad");
+        
 
         public IReadOnlyList<CalleModel> ListarCalles() =>
             Listar("calles", CalleModel.ParseMachineRecord);
