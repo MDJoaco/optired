@@ -9,9 +9,12 @@ namespace OptiRed.Integration
     internal class GeneradorRutas
     {
         private readonly object _comandoLock = new();
+        private readonly object _inicioLock = new();
         private readonly string _contenidos;
         private readonly string _ejecutable;
         private Process? _javaProcess;
+        private Task? _inicioTask;
+        private volatile bool _stopRequested;
         private bool _formatoMaquina;
 
         public GeneradorRutas(string contenidos, string ejecutable)
@@ -22,9 +25,17 @@ namespace OptiRed.Integration
 
         public void Start()
         {
-            if (Running())
-                return;
+            lock (_inicioLock)
+            {
+                if (_stopRequested || Running() || (_inicioTask != null && !_inicioTask.IsCompleted))
+                    return;
 
+                _inicioTask = Task.Run(StartCore);
+            }
+        }
+
+        private void StartCore()
+        {
             _javaProcess?.Dispose();
             _javaProcess = null;
 
@@ -61,6 +72,12 @@ namespace OptiRed.Integration
                     return;
                 }
 
+                if (_stopRequested)
+                {
+                    StopProcess();
+                    return;
+                }
+
                 _javaProcess.OutputDataReceived += (_, e) =>
                 {
                     if (e.Data != null)
@@ -69,13 +86,24 @@ namespace OptiRed.Integration
                 _javaProcess.BeginOutputReadLine();
 
                 if (EstablecerFormatoMaquina() != 0)
-                    Stop();
+                    StopProcess();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to launch Java: {ex.Message}\nEnsure Java (JRE) is installed on this machine.");
-                Stop();
+                StopProcess();
             }
+        }
+
+        private void EnsureStarted()
+        {
+            Start();
+
+            Task? startupTask;
+            lock (_inicioLock)
+                startupTask = _inicioTask;
+
+            startupTask?.GetAwaiter().GetResult();
         }
 
         public bool Running()
@@ -86,6 +114,8 @@ namespace OptiRed.Integration
 
         public string Ayuda(string? comando = null)
         {
+            EnsureStarted();
+
             if (string.IsNullOrWhiteSpace(comando))
                 return string.Join(Environment.NewLine, EjecutarComando("ayuda"));
 
@@ -107,11 +137,13 @@ namespace OptiRed.Integration
 
         public int EstablecerFormato(bool maquina)
         {
+            EnsureStarted();
             return EstablecerFormatoCore(maquina ? "maquina" : "humano");
         }
 
         public int GenerarRutas(string prioridad)
         {
+            EnsureStarted();
             ArgumentException.ThrowIfNullOrWhiteSpace(prioridad);
             if (prioridad.Any(char.IsWhiteSpace))
                 throw new ArgumentException("Priority must be a single command argument.", nameof(prioridad));
@@ -166,6 +198,8 @@ namespace OptiRed.Integration
 
         private int Cargar(string tipo, string camino, string nombreTipo)
         {
+            EnsureStarted();
+
             if (!Running())
             {
                 MessageBox.Show("The Java process is not running.");
@@ -220,6 +254,8 @@ namespace OptiRed.Integration
 
         private IReadOnlyList<T> Listar<T>(string tipo, Func<string, T> parse)
         {
+            EnsureStarted();
+
             lock (_comandoLock)
             {
                 if (!_formatoMaquina && EstablecerFormatoMaquina() != 0)
@@ -266,6 +302,34 @@ namespace OptiRed.Integration
         }
 
         public void Stop()
+        {
+            _stopRequested = true;
+            Process? javaProcess = Volatile.Read(ref _javaProcess);
+            if (javaProcess != null)
+            {
+                try
+                {
+                    if (!javaProcess.HasExited)
+                        javaProcess.Kill();
+                }
+                catch (InvalidOperationException)
+                {
+                }
+                catch (System.ComponentModel.Win32Exception ex)
+                {
+                    Debug.WriteLine($"Error interrupting Java startup: {ex}");
+                }
+            }
+
+            Task? startupTask;
+            lock (_inicioLock)
+                startupTask = _inicioTask;
+
+            startupTask?.GetAwaiter().GetResult();
+            StopProcess();
+        }
+
+        private void StopProcess()
         {
             lock (_comandoLock)
             {

@@ -22,19 +22,6 @@
 
             <Button x:Name="btnVolver" Content="Volver" HorizontalAlignment="Center" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Top"/>
 
-            <Menu Background="#FF9E9E9E" Canvas.Left="0" Canvas.Top="0" Width="800" Height="22">
-                <MenuItem Header="_Archivo">
-                    <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"/>
-                    <MenuItem Header="_Abrir Proyecto" InputGestureText="Ctrl+O"/>
-                    <MenuItem Header="Guardar Como" InputGestureText="Ctrl+Shift+S"/>
-                    <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"/>
-                </MenuItem>
-                <MenuItem Header="Editar"/>
-                <MenuItem Header="Vista"/>
-                <MenuItem Header="Ayuda">
-                    <MenuItem Header="Aqui habria docmunetación si hubiera"/>
-                </MenuItem>
-            </Menu>
             <DockPanel
             x:Name="dockAlgoritmoRutas"
             LastChildFill="False"
@@ -48,16 +35,19 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                 x:Name="cbAlgoritmoRutas"
                 Margin="5,0,5,0"
-                SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                SelectedIndex="0">
                     <ComboBoxItem
                     x:Name="optAlgoPasajeros"
-                    Content="Priorizar Pasajeros"/>
+                    Content="Priorizar Pasajeros"
+                    Tag="PASSENGERS"/>
                     <ComboBoxItem
                     x:Name="optAlgoDistancia"
-                    Content="Priorizar Distancia"/>
+                    Content="Priorizar Distancia"
+                    Tag="DISTANCE"/>
                     <ComboBoxItem
                     x:Name="optAlgoTiempo"
-                    Content="Priorizar Tiempo"/>
+                    Content="Priorizar Tiempo"
+                    Tag="TIME"/>
                 </ComboBox>
             </DockPanel>
             <DockPanel
@@ -73,7 +63,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbFiltroDias"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optLunes"
                         Content="Lunes"/>
@@ -110,38 +100,12 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbFiltroHoras"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="opt"
                         Content="Lunes"/>
                 </ComboBox>
             </DockPanel>
-            <Image
-        x:Name="imgMap"
-        Source="/Assets/mogus.jpg"
-        RenderTransformOrigin="0.5,0.5" Height="307" Canvas.Left="479" Canvas.Top="69" Width="305">
-                <Image.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform/>
-                        <RotateTransform Angle="-0.01"/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Image.RenderTransform>
-            </Image>
-            <Rectangle x:Name="rect2" Fill="#FFE30000" RadiusX="5" RadiusY="5" Height="25" Canvas.Left="471" Canvas.Top="38" Width="313"/>
-            <Label x:Name="lblNombreMapa" Content="Providencia" Foreground="White" HorizontalContentAlignment="Center" Height="26" Canvas.Left="471" Canvas.Top="37" Width="313"/>
-            <Rectangle x:Name="rect3" Fill="#FFE30000" Height="344" Canvas.Left="471" Canvas.Top="38" Width="5"/>
-            <Rectangle x:Name="rect1" Fill="#FFE30000" RenderTransformOrigin="0.5,0.5" Height="5" Canvas.Left="474" Canvas.Top="377" Width="310">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleY="-1"/>
-                        <SkewTransform/>
-                        <RotateTransform/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-            </Rectangle>
             <Label Content="Filtrar por:" HorizontalAlignment="Center" Canvas.Left="8" Canvas.Top="66" VerticalAlignment="Top" Foreground="White" Width="112"/>
             <DockPanel
                 x:Name="dockConexionMetro"
@@ -156,7 +120,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbConexionMetro"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optConexionMetroMostrar"
                         Content="Mostrar"/>
@@ -178,7 +142,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbParaderosAltaDemanda"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optParaderosAltaDemandaMostrar"
                         Content="Mostrar"/>
@@ -210,7 +174,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbParaderosEstudiantiles"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optParaderosEstudiantilesMostrar"
                         Content="Mostrar"/>
@@ -232,7 +196,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbZonasComerciales"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optZonasComercialesMostrar"
                         Content="Mostrar"/>
@@ -254,7 +218,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbZonasSalud"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optZonasSaludMostrar"
                         Content="Mostrar"/>
@@ -276,7 +240,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbZonasEstudiantes"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optZonasEstudiantesMostrar"
                         Content="Mostrar"/>
@@ -298,7 +262,7 @@ Height="26" Canvas.Top="35" Width="300" Canvas.Left="8">
                 <ComboBox
                     x:Name="cbParaderosBajaDemanda"
                     Margin="5,0,5,0"
-                    SelectedIndex="0" SelectionChanged="cbAlgoritmoRutas_SelectionChanged">
+                    SelectedIndex="0">
                     <ComboBoxItem
                         x:Name="optParaderosBajaDemandaMostrar"
                         Content="Mostrar"/>

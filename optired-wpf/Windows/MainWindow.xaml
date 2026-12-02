@@ -4,19 +4,19 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed"
+        xmlns:integration="clr-namespace:OptiRed.Integration"
         mc:Ignorable="d"
-        Title="OptiRed v1.0" Height="450" Width="800">
+        Title="OptiRed v1.0" MinHeight="450" MinWidth="800">
     <Grid RowDefinitions="Auto,*,Auto">
         <Menu Background="#FF9E9E9E" Grid.Row="0">
             <MenuItem Header="_Archivo">
                 <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"></MenuItem>
                 <MenuItem Header="_Abrir Proyecto" InputGestureText="Ctrl+O"></MenuItem>
-                <MenuItem Header="Guardar Como" InputGestureText="Ctrl+Shift+S"></MenuItem>
+                <MenuItem Header="Exportar" InputGestureText="Ctrl+Shift+S"></MenuItem>
                 <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"></MenuItem>
             </MenuItem>
-            <MenuItem Header="Editar"></MenuItem>
-            <MenuItem Header="Ayuda">
-                <MenuItem Header="Aqui habria docmunetación si hubiera"></MenuItem>
+            <MenuItem Header="Editar">
+                <MenuItem Header="_Configuracion" InputGestureText="Ctrl+C"></MenuItem>
             </MenuItem>
         </Menu>
 
@@ -36,34 +36,26 @@
             </Grid.RowDefinitions>
 
             <DockPanel
-                x:Name="dockAlgoritmoRutas"
-                LastChildFill="True"
+                x:Name="dockConfiguracion"
                 MinWidth="300"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
-                <Label
-                    x:Name="lblAlgoritmoRutas"
-                    Content="Algoritmo:"
-                    Margin="5,0,5,0"
-                    Foreground="White"/>
-                <ComboBox
-                    x:Name="cbAlgoritmoRutas"
-                    Margin="5,0,5,0"
-                    SelectedIndex="0">
-                    <ComboBoxItem
-                        x:Name="optAlgoPasajeros"
-                        Content="Priorizar Pasajeros"
-                        Tag="comodidad"/>
-                    <ComboBoxItem
-                        x:Name="optAlgoMenosRutas"
-                        Content="Priorizar menos recorridos"
-                        Tag="menos-rutas"/>
-                </ComboBox>
+                <UniformGrid Rows="1">
+                    <Button x:Name="btnConfiguracion"
+                        Content="Configuración"
+                        Margin="5,0,5,0" Click="btnConfiguracion_Click"/>
+                    <Button x:Name="btnMapa"
+                        Content="Mapa"
+                        Margin="5,0,5,0" Click="btnMapa_Click"/>
+                    <Button x:Name="btnEstadisticas"
+                        Content="Estadísticas"
+                        Margin="5,0,5,0" Click="btnEstadisticas_Click"/>
+                </UniformGrid>
             </DockPanel>
 
             <StackPanel
                 Grid.Row="1"
-                x:Name="stackDataPath"
+                x:Name="stackDataGen"
                 MinWidth="300"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Center">
@@ -72,33 +64,27 @@
                     Margin="5"
                     LastChildFill="True">
                     <Label
-                        x:Name="lblDataPath"
-                        Content="Pasajeros:"
+                        x:Name="lblDataGen"
+                        Content="Entradas a generar:"
                         Margin="5,0,5,0"
                         Foreground="White"/>
-                    <Button x:Name="btnDataPath"
-                        Content="📂"
-                        Margin="5,0,5,0"
-                        Width="25"
-                        Height="25"
-                        DockPanel.Dock="Right"/>
                     <TextBox
-                        x:Name="txtDataPath"
+                        x:Name="txtDataGen"
                         Margin="5,0,5,0"
                         TextWrapping="Wrap"
                         HorizontalAlignment="Stretch"
-                        Text="C:\carpeta\archivo.csv"
+                        Text="500"
                         FontSize="14"
                         AcceptsReturn="True"/>
                 </DockPanel>
 
                 <Button
-                    x:Name="btnFiltrarPasajeros"
-                    Content="Filtrar Pasajeros"
-                    Margin="5"/>
+                    x:Name="btnGenerarDatos"
+                    Content="Generar Datos"
+                    Margin="5" Click="btnGenerarDatos_Click"/>
                 <Label
-                    x:Name="lblSelectedPasajeros"
-                    Content="Seleccionando %d pasajeros c:"
+                    x:Name="lblPasajeros"
+                    Content="... pasajeros cargados, ... viajes"
                     Margin="5"
                     Foreground="#FFBABABA"/>
             </StackPanel>
@@ -110,42 +96,35 @@
                 LastChildFill="True"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Center">
-                <Label
-                    x:Name="lblOutPath"
-                    Content="Guardar en:"
-                    Margin="5,0,5,0"
-                    Foreground="White"/>
                 <Button
-                    x:Name="btnOutPath"
-                    Content="📂"
-                    Margin="5,0,5,0"
-                    Width="25"
-                    Height="25"
-                    DockPanel.Dock="Right"/>
-                <TextBox
-                    x:Name="txtOutPath"
-                    Margin="5,0,5,0"
-                    TextWrapping="Wrap"
-                    Text="C:\carpeta\output\rutas.csv"
-                    FontSize="14"
-                    AcceptsReturn="True"/>
+                    x:Name="btnGenerarRutas"
+                    Content="Generar Rutas"
+                    Margin="5,0,5,0" Click="btnGenerarRutas_Click"/>
             </DockPanel>
 
-            <Image
-                Grid.Column="1"
-                x:Name="imgMap"
-                HorizontalAlignment="Left"
-                Height="250"
-                VerticalAlignment="Top"
-                Width="250"
-                Source="/Assets/mogus.jpg" Margin="75,83,0,0" Grid.RowSpan="3"/>
-            <Button
-                Grid.Column="1"
-                Grid.Row="2"
-                x:Name="btnEditVariables"
-                Content="Modificar Variables"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Bottom" Grid.ColumnSpan="2"/>
+            <Canvas Grid.Column="1"
+                    Grid.RowSpan="3"
+                    x:Name="canvasMap">
+                <Image x:Name="imgMap"
+                       Stretch="Uniform"
+                       Source="/Assets/mogus.jpg"
+                       Width="{Binding ActualWidth, ElementName=canvasMap}"
+                       Height="{Binding ActualHeight, ElementName=canvasMap}" />
+
+                <integration:SegmentosPathElement
+                        x:Name="callesMapa"
+                        Width="{Binding ActualWidth, ElementName=canvasMap}"
+                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                        Stroke="DodgerBlue"
+                        StrokeThickness="2.5" />
+
+                <integration:SegmentosPathElement
+                        x:Name="recorridosMapa"
+                        Width="{Binding ActualWidth, ElementName=canvasMap}"
+                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                        Stroke="Red"
+                        StrokeThickness="2.5" />
+            </Canvas>
         </Grid>
     </Grid>
 </Window>

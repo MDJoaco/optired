@@ -4,49 +4,37 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:OptiRed.Windows"
+        xmlns:integration="clr-namespace:OptiRed.Integration"
         mc:Ignorable="d"
-        Title="OptiRed v1.0" Height="450" Width="800" Background="#FF222222">
+        Title="OptiRed v1.0" MinHeight="450" MinWidth="800" Background="#FF222222">
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="400*"/>
-            <ColumnDefinition Width="400*"/>
-        </Grid.ColumnDefinitions>
-        <Menu Background="#FF9E9E9E" Canvas.Left="0" Canvas.Top="0" Width="800" Height="22" VerticalAlignment="Bottom" Grid.ColumnSpan="2" Margin="0,0,0,412">
-            <MenuItem Header="_Archivo">
-                <MenuItem Header="_Nuevo Proyecto" InputGestureText="Ctrl+N"/>
-                <MenuItem Header="_Abrir Proyecto" InputGestureText="Ctrl+O"/>
-                <MenuItem Header="Guardar Como" InputGestureText="Ctrl+Shift+S"/>
-                <MenuItem Header="_Guardar" InputGestureText="Ctrl+S"/>
-            </MenuItem>
-            <MenuItem Header="Editar"/>
-            <MenuItem Header="Vista"/>
-            <MenuItem Header="Ayuda">
-                <MenuItem Header="Aqui habria docmunetación si hubiera"/>
-            </MenuItem>
+        <Canvas
+            x:Name="canvasMap">
+            <Image x:Name="imgMap"
+                   Stretch="Uniform"
+                   Source="/Assets/mogus.jpg"
+                   Width="{Binding ActualWidth, ElementName=canvasMap}"
+                   Height="{Binding ActualHeight, ElementName=canvasMap}" />
 
-        </Menu>
+            <integration:SegmentosPathElement
+                        x:Name="callesMapa"
+                        Width="{Binding ActualWidth, ElementName=canvasMap}"
+                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                        Stroke="DodgerBlue"
+                        StrokeThickness="2.5" />
 
-        <Canvas x:Name="mapCanvas" Background="#FF242424" Margin="0,0,0,434" Grid.ColumnSpan="2">
-
-            
-            <Image
-        x:Name="imgMap"
-        Source="/Assets/mogus.jpg"
-        RenderTransformOrigin="0.5,0.5" Height="412" Canvas.Top="22" Width="800">
-                <Image.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform/>
-                        <SkewTransform/>
-                        <RotateTransform/>
-                        <TranslateTransform/>
-                    </TransformGroup>
-                </Image.RenderTransform>
-            </Image>
-
-            
+            <integration:SegmentosPathElement
+                        x:Name="recorridosMapa"
+                        Width="{Binding ActualWidth, ElementName=canvasMap}"
+                        Height="{Binding ActualHeight, ElementName=canvasMap}" 
+                        Stroke="Red"
+                        StrokeThickness="2.5" />
         </Canvas>
-        
-        <Button Grid.Column="1" x:Name="btnVolver" Content="Volver" HorizontalAlignment="Right" Canvas.Left="747" Canvas.Top="415" VerticalAlignment="Bottom" BorderThickness="1,1,3,1"/>
 
+        <Button 
+            x:Name="btnVolver"
+            Content="Volver"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"/>
     </Grid>
 </Window>
