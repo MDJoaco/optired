@@ -5,6 +5,7 @@ import me.jdelg.generadorrutas.Printable;
 import me.jdelg.generadorrutas.consola.Comando;
 import me.jdelg.generadorrutas.consola.ContextoComando;
 import me.jdelg.generadorrutas.rutas.Calle;
+import me.jdelg.generadorrutas.rutas.Recorrido;
 import me.jdelg.generadorrutas.transporte.Pasajero;
 import me.jdelg.generadorrutas.transporte.Viaje;
 
@@ -21,7 +22,7 @@ public class ComandoListar implements Comando {
 
     @Override
     public String ejemplo() {
-        return "listar <calles/pasajeros/viajes> [identificador]";
+        return "listar <calles/pasajeros/viajes/recorridos> [identificador]";
     }
 
     @Override
@@ -55,7 +56,9 @@ public class ComandoListar implements Comando {
 
                 break;
             case "recorridos":
-                throw new RuntimeException("Not implemented");
+                for (Recorrido recorrido : ciudad.recorridos())
+                    contexto.logger().info(recorrido.toPrintableString(formato));
+                break;
             default:
                 return -1;
         }

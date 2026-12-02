@@ -3,6 +3,7 @@ package me.jdelg.generadorrutas;
 import me.jdelg.generadorrutas.comandos.ComandoAyuda;
 import me.jdelg.generadorrutas.comandos.ComandoCargar;
 import me.jdelg.generadorrutas.comandos.ComandoFormato;
+import me.jdelg.generadorrutas.comandos.ComandoGenerar;
 import me.jdelg.generadorrutas.comandos.ComandoListar;
 import me.jdelg.generadorrutas.comandos.ComandoSalir;
 import me.jdelg.generadorrutas.consola.Consola;
@@ -21,6 +22,7 @@ public class Main {
         consola.registrar(new ComandoCargar());
         consola.registrar(new ComandoListar());
         consola.registrar(new ComandoFormato());
+        consola.registrar(new ComandoGenerar());
 
         consola.valor("ciudad", ciudad);
         consola.valor("output", Printable.Format.HUMAN_READABLE);

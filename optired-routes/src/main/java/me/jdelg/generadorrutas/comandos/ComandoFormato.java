@@ -22,7 +22,7 @@ public class ComandoFormato implements Comando {
 
     @Override
     public int ejecutar(ContextoComando contexto) {
-        if (!contexto.argumentos().existe(0))
+        if (!contexto.argumentos().existe(1))
             return -1;
 
         String formato = contexto.argumentos().siguiente();

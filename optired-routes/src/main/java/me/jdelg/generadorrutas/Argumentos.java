@@ -56,7 +56,7 @@ public class Argumentos {
 
             if (COMILLAS.contains(ultimo))
                 return builder
-                        .append(actual, 0, ultimoIndice - 1)
+                        .append(actual, 0, ultimoIndice)
                         .toString();
             else
                 builder.append(actual);

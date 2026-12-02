@@ -19,7 +19,12 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
 
 public class Ciudad {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss yyyy-MM-dd");
@@ -211,7 +216,254 @@ public class Ciudad {
         reader.close();
     }
 
-    public void generarRutas() {
-        throw new RuntimeException("Not implemented");
+    public void generarRecorridos() {
+        recorridos.clear();
+
+        ArrayList<Segmento> segmentos = new ArrayList<>();
+        for (Calle calle : calles) {
+            for (Segmento segmento : calle.segmentos()) {
+                if (segmento.abierto() && !segmentos.contains(segmento))
+                    segmentos.add(segmento);
+            }
+        }
+
+        if (segmentos.isEmpty())
+            return;
+
+        Map<Interseccion, ArrayList<Segmento>> adyacencias = new HashMap<>();
+        for (Segmento segmento : segmentos) {
+            adyacencias.computeIfAbsent(segmento.inicio(), ignored -> new ArrayList<>()).add(segmento);
+            adyacencias.computeIfAbsent(segmento.fin(), ignored -> new ArrayList<>()).add(segmento);
+        }
+
+        ArrayList<GrupoRecorrido> grupos = new ArrayList<>();
+        for (Pasajero pasajero : pasajeros) {
+            for (Viaje viaje : pasajero.viajes()) {
+                Proyeccion destino = puntoMasCercano(viaje.fin(), segmentos);
+                GrupoRecorrido grupo = grupoPara(destino, grupos);
+                Proyeccion inicio = puntoMasCercano(viaje.inicio(), segmentos);
+                List<Segmento> camino = caminoMasCorto(inicio, destino, segmentos, adyacencias);
+
+                if (camino != null) {
+                    for (Segmento segmento : camino)
+                        grupo.recorrido.registrarSegmento(segmento);
+                }
+            }
+        }
+
+        for (GrupoRecorrido grupo : grupos) {
+            if (!grupo.recorrido.segmentos().isEmpty())
+                recorridos.add(grupo.recorrido);
+        }
     }
+
+    private GrupoRecorrido grupoPara(Proyeccion destino, ArrayList<GrupoRecorrido> grupos) {
+        for (GrupoRecorrido grupo : grupos) {
+            if (grupo.destino.punto.equals(destino.punto))
+                return grupo;
+        }
+
+        String nombre = "Recorrido %d".formatted(grupos.size() + 1);
+        String destinoTexto = destino.punto.toPrintableString(Printable.Format.HUMAN_READABLE);
+        Recorrido recorrido = new Recorrido(nombre, destinoTexto);
+        recorrido.registrarParadero(destino.punto);
+
+        GrupoRecorrido grupo = new GrupoRecorrido(destino, recorrido);
+        grupos.add(grupo);
+        return grupo;
+    }
+
+    private Proyeccion puntoMasCercano(Punto punto, List<Segmento> segmentos) {
+        Proyeccion mejor = null;
+        for (Segmento segmento : segmentos) {
+            double mejorT = 0;
+            double mejorDistancia = Double.POSITIVE_INFINITY;
+            int muestras = 100;
+
+            for (int i = 0; i <= muestras; i++) {
+                double t = (double) i / muestras;
+                double distancia = distanciaCuadrada(punto, posicion(segmento, t));
+                if (distancia < mejorDistancia) {
+                    mejorDistancia = distancia;
+                    mejorT = t;
+                }
+            }
+
+            double bajo = Math.max(0, mejorT - 1.0 / muestras);
+            double alto = Math.min(1, mejorT + 1.0 / muestras);
+            for (int i = 0; i < 40; i++) {
+                double t1 = bajo + (alto - bajo) / 3;
+                double t2 = alto - (alto - bajo) / 3;
+                if (distanciaCuadrada(punto, posicion(segmento, t1))
+                        < distanciaCuadrada(punto, posicion(segmento, t2))) {
+                    alto = t2;
+                } else {
+                    bajo = t1;
+                }
+            }
+
+            double t = (bajo + alto) / 2;
+            Punto proyeccion = posicion(segmento, t);
+            double distancia = punto.distancia(proyeccion);
+            if (mejor == null || distancia < mejor.distancia)
+                mejor = new Proyeccion(segmento, proyeccion, t, distancia);
+        }
+
+        return mejor;
+    }
+
+    private Punto posicion(Segmento segmento, double t) {
+        double u = 1 - t;
+        double x = u * u * segmento.inicio().ubicacion().x()
+                + 2 * u * t * segmento.bezier().x()
+                + t * t * segmento.fin().ubicacion().x();
+        double y = u * u * segmento.inicio().ubicacion().y()
+                + 2 * u * t * segmento.bezier().y()
+                + t * t * segmento.fin().ubicacion().y();
+        return new Punto(x, y);
+    }
+
+    private double distanciaCuadrada(Punto a, Punto b) {
+        double x = a.x() - b.x();
+        double y = a.y() - b.y();
+        return x * x + y * y;
+    }
+
+    private List<Segmento> caminoMasCorto(
+            Proyeccion inicio,
+            Proyeccion destino,
+            List<Segmento> segmentos,
+            Map<Interseccion, ArrayList<Segmento>> adyacencias
+    ) {
+        if (inicio.segmento == destino.segmento
+                && (destino.t >= inicio.t || bidireccional(inicio.segmento))) {
+            return List.of(inicio.segmento);
+        }
+
+        Map<Interseccion, Double> distancias = new HashMap<>();
+        Map<Interseccion, Anterior> anteriores = new HashMap<>();
+        PriorityQueue<NodoDistancia> pendientes = new PriorityQueue<>(
+                Comparator.comparingDouble(NodoDistancia::distancia)
+        );
+
+        agregarInicio(inicio, inicio.segmento.inicio(), inicio.t, true, distancias, pendientes);
+        agregarInicio(inicio, inicio.segmento.fin(), 1 - inicio.t, false, distancias, pendientes);
+
+        while (!pendientes.isEmpty()) {
+            NodoDistancia actual = pendientes.poll();
+            if (actual.distancia > distancias.getOrDefault(actual.interseccion, Double.POSITIVE_INFINITY))
+                continue;
+
+            for (Segmento segmento : adyacencias.getOrDefault(actual.interseccion, new ArrayList<>())) {
+                Interseccion siguiente = otraExtremidad(segmento, actual.interseccion);
+                if (siguiente == null || !sePuedeRecorrer(segmento, actual.interseccion, siguiente))
+                    continue;
+
+                double alternativa = actual.distancia + longitud(segmento, 0, 1);
+                if (alternativa < distancias.getOrDefault(siguiente, Double.POSITIVE_INFINITY)) {
+                    distancias.put(siguiente, alternativa);
+                    anteriores.put(siguiente, new Anterior(actual.interseccion, segmento));
+                    pendientes.add(new NodoDistancia(siguiente, alternativa));
+                }
+            }
+        }
+
+        Interseccion mejorExtremo = null;
+        double mejorDistancia = Double.POSITIVE_INFINITY;
+        for (Interseccion extremo : List.of(destino.segmento.inicio(), destino.segmento.fin())) {
+            double distancia = distancias.getOrDefault(extremo, Double.POSITIVE_INFINITY);
+            boolean haciaDestino = extremo == destino.segmento.inicio()
+                    ? destino.t == 0 || sePuedeRecorrer(destino.segmento, extremo, destino.segmento.fin())
+                    : destino.t == 1 || sePuedeRecorrer(destino.segmento, extremo, destino.segmento.inicio());
+            if (haciaDestino) {
+                distancia += extremo == destino.segmento.inicio()
+                        ? longitud(destino.segmento, 0, destino.t)
+                        : longitud(destino.segmento, destino.t, 1);
+            }
+
+            if (haciaDestino && distancia < mejorDistancia) {
+                mejorExtremo = extremo;
+                mejorDistancia = distancia;
+            }
+        }
+
+        if (mejorExtremo == null || !Double.isFinite(mejorDistancia))
+            return null;
+
+        ArrayList<Segmento> camino = new ArrayList<>();
+        Interseccion actual = mejorExtremo;
+        while (anteriores.containsKey(actual)) {
+            Anterior anterior = anteriores.get(actual);
+            camino.add(anterior.segmento);
+            actual = anterior.interseccion;
+        }
+        Collections.reverse(camino);
+        if (!camino.contains(inicio.segmento))
+            camino.add(0, inicio.segmento);
+        if (!camino.contains(destino.segmento))
+            camino.add(destino.segmento);
+        return camino;
+    }
+
+    private void agregarInicio(
+            Proyeccion inicio,
+            Interseccion extremo,
+            double fraccion,
+            boolean haciaInicio,
+            Map<Interseccion, Double> distancias,
+            PriorityQueue<NodoDistancia> pendientes
+    ) {
+        boolean permitido = haciaInicio
+                ? inicio.t == 0 || bidireccional(inicio.segmento)
+                : sePuedeRecorrer(inicio.segmento, inicio.segmento.inicio(), inicio.segmento.fin());
+        if (!permitido)
+            return;
+
+        double distancia = haciaInicio
+                ? longitud(inicio.segmento, 0, inicio.t)
+                : longitud(inicio.segmento, inicio.t, 1);
+        if (distancia < distancias.getOrDefault(extremo, Double.POSITIVE_INFINITY)) {
+            distancias.put(extremo, distancia);
+            pendientes.add(new NodoDistancia(extremo, distancia));
+        }
+    }
+
+    private Interseccion otraExtremidad(Segmento segmento, Interseccion interseccion) {
+        if (segmento.inicio() == interseccion)
+            return segmento.fin();
+        if (segmento.fin() == interseccion)
+            return segmento.inicio();
+        return null;
+    }
+
+    private boolean sePuedeRecorrer(Segmento segmento, Interseccion desde, Interseccion hasta) {
+        if (segmento.inicio() == desde && segmento.fin() == hasta)
+            return true;
+        return bidireccional(segmento) && segmento.fin() == desde && segmento.inicio() == hasta;
+    }
+
+    private boolean bidireccional(Segmento segmento) {
+        return !(segmento instanceof Pasaje pasaje) || pasaje.bidireccional();
+    }
+
+    private double longitud(Segmento segmento, double inicio, double fin) {
+        int muestras = 20;
+        double longitud = 0;
+        Punto previo = posicion(segmento, inicio);
+        for (int i = 1; i <= muestras; i++) {
+            double t = inicio + (fin - inicio) * i / muestras;
+            Punto actual = posicion(segmento, t);
+            longitud += previo.distancia(actual);
+            previo = actual;
+        }
+        return longitud;
+    }
+
+    private record Proyeccion(Segmento segmento, Punto punto, double t, double distancia) {}
+
+    private record GrupoRecorrido(Proyeccion destino, Recorrido recorrido) {}
+
+    private record NodoDistancia(Interseccion interseccion, double distancia) {}
+
+    private record Anterior(Interseccion interseccion, Segmento segmento) {}
 }

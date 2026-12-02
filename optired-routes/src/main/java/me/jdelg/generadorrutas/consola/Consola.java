@@ -47,7 +47,7 @@ public class Consola {
     public void loop() {
         Scanner scanner = new Scanner(System.in);
 
-        logger.info("Iniciando consola...");
+        logger.info("Consola iniciada. Escribe 'ayuda' para ver los comandos disponibles.");
 
         while (corriendo) {
             String[] linea = scanner.nextLine().split(" ");
@@ -63,12 +63,15 @@ public class Consola {
                 continue;
             }
 
+            long timer = System.currentTimeMillis();
             int codigo = comando.ejecutar(contexto);
 
             if (codigo == -1)
                 logger.info("Uso incorrecto! Ejemplo: %s".formatted(comando.ejemplo()));
             else if (codigo != 0)
                 logger.warning("El comando terminó la ejecución con errores.");
+
+            logger.info("Tiempo de ejecución: %d ms".formatted(System.currentTimeMillis() - timer));
         }
 
         logger.info("Finalizando consola...");
